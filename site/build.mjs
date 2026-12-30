@@ -348,14 +348,14 @@ const componentLinks = kinds.map((kind) => [kind, components.filter((c) => c.gro
 
 /** What a component looks like: a picture, which live.js brings to life, or one that film.js can play. */
 const still = (root, c, tag = "span") => {
-  if (c.toy) return `<${tag} class="shot" data-film="${root}films/backgrounds/aurora"><img src="${root}img/backgrounds/aurora.jpg" width="640" height="360" alt="${escape(c.alt)}" loading="lazy"></${tag}>`;
+  if (c.toy) return `<${tag} class="shot" data-film="${root}films/backgrounds/borealis"><img src="${root}img/backgrounds/borealis.jpg" width="640" height="360" alt="${escape(c.alt)}" loading="lazy"></${tag}>`;
   return `<${tag} class="shot" ${c.film ? `data-film="${root}films/${c.id}" data-tones` : `data-live="${c.id}"`}>${picture(root, c.id, c.alt)}</${tag}>`;
 };
 
-const BACKGROUNDS = ["silk", "aurora", "bloom", "pond", "beams", "drift", "mercury", "terrain", "strings", "dune", "lagoon", "mosaic"];
+const BACKGROUNDS = ["satin", "borealis", "bloom", "pond", "skylight", "drift", "mercury", "terrain", "strings", "dune", "lagoon", "mosaic"];
 /** All the moving backgrounds: a large one, and a small picture of each to choose it by. */
 const backgrounds = (root) => {
-  const first = "aurora";
+  const first = "borealis";
   const title = (name) => name[0].toUpperCase() + name.slice(1);
   const choices = BACKGROUNDS.map((name) => `<label><input type="radio" name="background" value="${name}"${name === first ? " checked" : ""}><img src="${root}img/backgrounds/${name}-small.jpg" width="120" height="68" alt="" loading="lazy"><span>${title(name)}</span></label>`);
   return `<div data-toy="backgrounds" data-from="${root}"><span class="shot"><img src="${root}img/backgrounds/${first}.jpg" width="1280" height="720" alt="The background ${title(first)}" loading="lazy"></span><fieldset><legend>Background</legend>${choices.join("")}</fieldset></div>`;

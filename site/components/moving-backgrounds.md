@@ -2,8 +2,8 @@
 title: Moving backgrounds
 group: Effects
 order: 65
-about: Twelve backgrounds that the GPU draws, from silk to sunlight on water.
-alt: Aurora: curtains of green light over a night sky
+about: Twelve backgrounds that the GPU draws, from satin to sunlight on water.
+alt: Borealis: curtains of green light over a night sky
 guide: moving-backgrounds
 needs: bg_shader
 toy: backgrounds
@@ -18,11 +18,11 @@ toy: backgrounds
 
 | Name | What it shows | The pointer |
 | --- | --- | --- |
-| `silk` | satin in slow folds | |
-| `aurora` | curtains of light over a night sky | |
+| `satin` | shining cloth in slow folds | |
+| `borealis` | curtains of light over a night sky | |
 | `bloom` | four colours that flow into each other | they make room for it |
 | `pond` | a field of dots with waves in it | the dots swell |
-| `beams` | shafts of light with dust in them | they lean to it |
+| `skylight` | shafts of light with dust in them | they lean to it |
 | `drift` | stars and a nebula | what is near moves more |
 | `mercury` | liquid metal | it dents |
 | `terrain` | the lines of a map | a hill rises |
