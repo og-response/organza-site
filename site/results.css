@@ -25,7 +25,7 @@
 .seam-lane p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; }
 .seam-lane b { font-size: 1.1875rem; font-weight: 400; color: var(--soft); }
 .seam-lane span { color: var(--soft); font: 400 1rem/1.6 var(--mono); font-stretch: 75%; }
-.seam-lane:first-child b, .seam-lane:first-child span { color: var(--ink); font-weight: 500; }
+.seam-ahead b, .seam-ahead span { color: var(--ink); font-weight: 500; }
 .seam-lane canvas { display: block; width: 100%; height: 5.6rem; }
 
 /* The nine patches */
@@ -38,11 +38,11 @@
 .bar-row { position: relative; height: 1.55rem; }
 .bar-row + .bar-row { margin-top: 0.25rem; }
 .bar-row i { position: absolute; left: 0; top: 0.3rem; width: var(--room, calc(100% - 10.5rem)); height: 0.95rem; clip-path: inset(0 100% 0 0); background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--soft) 55%, var(--page)) 0 2px, transparent 2px 3px), color-mix(in srgb, var(--soft) 30%, var(--page)); }
-.bar-row:nth-of-type(1) i { background: repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 4px), var(--warp); }
 .bar-row:nth-of-type(3) i { background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--soft) 30%, var(--page)) 0 1px, transparent 1px 3px), color-mix(in srgb, var(--soft) 16%, var(--page)); }
+.bar-row.bar-ahead i { background: repeating-linear-gradient(90deg, var(--gold) 0 2px, transparent 2px 4px), var(--warp); }
 .bar-label { position: absolute; left: 0.6rem; top: 0; color: var(--soft); font-size: 0.9375rem; line-height: 1.55rem; white-space: nowrap; }
 .bar-label b { font-weight: 450; font-variant-numeric: tabular-nums; color: var(--ink); }
-.bar-row:nth-of-type(1) .bar-label b { font-weight: 600; }
+.bar-ahead .bar-label b { font-weight: 600; }
 
 /* What is behind: basted on, not sewn yet */
 .behind { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; }

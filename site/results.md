@@ -10,7 +10,7 @@ The needles sew for two seconds, a row for each, as fast as the programs drew. A
 
 ## All nine pages
 
-Choose a computer and what to look at. Each patch is one page.
+Choose a computer and what to look at. Each patch is one page, and gold is the best number in it.
 
 {{scenes}}
 

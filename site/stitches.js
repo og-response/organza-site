@@ -85,11 +85,11 @@
       const { c, w, h } = l;
       const span = w - NEEDLE - 4;
       const step = span / l.fps;
-      const thick = Math.min(l.i ? 5 : 6, Math.max(1.4, step * 0.42));
+      const thick = Math.min(l.isAhead ? 6 : 5, Math.max(1.4, step * 0.42));
       const y = (row) => (h / SECONDS) * (row + 0.3);
       c.clearRect(0, 0, w, h);
       c.lineCap = "round";
-      const colour = l.i ? dye.soft : dye.gold;
+      const colour = l.isAhead ? dye.gold : dye.soft;
       for (let k = 0; k < n; k++) {
         const [row, from] = comesOut(l, k);
         const x = 3 + from * span;
@@ -144,11 +144,15 @@
     }
     function show() {
       const { rows, about: said, asked } = framesOf(set);
+      /** More frames than were asked for are no better. */
+      const enough = Math.min(asked, Math.max(...rows[scene]));
       lanes.forEach((l, i) => {
         const name = set.programs[i];
         l.lane.hidden = !name;
         l.fps = name ? rows[scene][i] : 0;
         l.drawn = -1;
+        l.isAhead = l.fps >= enough;
+        l.lane.classList.toggle("seam-ahead", l.isAhead);
         l.name.textContent = name ?? "";
         l.value.textContent = name ? `${l.fps} frames a second` : "";
       });

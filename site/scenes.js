@@ -95,17 +95,20 @@
 
     let isSeen = false;
     function show() {
-      const { rows, unit, more } = measure;
+      const { rows, unit, more, asked } = measure;
       const most = Math.max(...rows.flat());
-      patches.forEach(({ bars }, k) =>
+      patches.forEach(({ bars }, k) => {
+        // More frames than were asked for are no better.
+        const best = more ? Math.min(asked, Math.max(...rows[k])) : Math.min(...rows[k]);
         bars.forEach((b, i) => {
           const value = rows[k][i];
+          b.row.classList.toggle("bar-ahead", more ? value >= best : value === best);
           b.row.hidden = value === undefined;
           b.to = isSeen && value !== undefined ? value / most : 0;
           b.value.textContent = value === undefined ? "" : `${value} ${unit}`;
           b.program.textContent = set.programs[i] ?? "";
-        }),
-      );
+        });
+      });
       says.textContent = verdict(rows, set.programs, more);
       about.replaceChildren(`${measure.about} ${more ? "More is better." : "Less is better."} ${set.about} `, make("a", { href: set.source, textContent: "The numbers" }), ".");
       go();

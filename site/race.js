@@ -4,9 +4,9 @@
 // The page provides:
 //   <div data-toy="race"> the table of the measurements </div>
 // - The table has the programs in its first row and one measure in each row after it. The
-//   numbers are read from its cells: "185 ms", or "0.20–0.61 ms" for a range. The first
-//   program is the one that is woven in blue and gold. A row may say of itself what it
-//   measures, in `data-about` of its first cell.
+//   numbers are read from its cells: "185 ms", or "0.20–0.61 ms" for a range. The program
+//   with the least is woven in blue and gold, whichever it is. A row may say of itself what
+//   it measures, in `data-about` of its first cell.
 // - The table stays in the page for programs that read it aloud, and it is what is there
 //   without the script.
 // - race.css, and motion.js before this script. Without motion.js the cloth is there at once.
@@ -60,7 +60,7 @@
     const [page, ink, soft, line, warp, gold] = ["--page", "--ink", "--soft", "--line", "--warp", "--gold"].map((name) => rgb(style.getPropertyValue(name)));
     const [dark, light] = style.colorScheme.includes("dark") ? [page, ink] : [ink, page];
     return {
-      own: { warp: thread(warp, dark, light), weft: thread(gold, dark, light) },
+      ahead: { warp: thread(warp, dark, light), weft: thread(gold, dark, light) },
       other: { warp: thread(mix(line, soft, 0.42), dark, light), weft: thread(mix(line, soft, 0.16), dark, light) },
     };
   }
@@ -216,6 +216,10 @@
           const at = (x + 0.5) / dense;
           [at / 37 + seed, at / 15.1 + seed * 2.3, at / 61 + seed * 1.7].forEach((v, i) => folds.set([Math.sin(v), Math.cos(v)], x * 6 + i * 2));
         }
+        this.dye(colours);
+      },
+      /** Takes other colours. All of it is drawn the next time. */
+      dye(colours) {
         dye = colours;
         has = null;
       },
@@ -247,6 +251,8 @@
         const [, low, high, unit] = text.match(/([\d.]+)(?:\s*[–-]\s*([\d.]+))?\s*(.*)/);
         return { text, unit, low: Number(low), high: Number(high ?? low) };
       });
+      const least = Math.min(...values.map((v) => v.low + v.high));
+      for (const v of values) v.isAhead = v.low + v.high === least;
       return { name, about, values, most: Math.max(...values.map((v) => v.high)), isTime: name === "Start" };
     });
 
@@ -389,6 +395,15 @@
       if (!slide[0]) lay(...ends[now]);
       else slide.forEach((spring, i) => (atOnce ? spring.jump(ends[now][i]) : spring.set(ends[now][i])));
     };
+    let dyed;
+    /** Blue and gold are for the program that is ahead in this measure. */
+    const colour = () => {
+      lanes.forEach((l, i) => {
+        const { isAhead } = measures[now].values[i];
+        l.lane.classList.toggle("race-ahead", isAhead);
+        l.loom.dye(isAhead ? dyed.ahead : dyed.other);
+      });
+    };
     const choose = (next, isFirst) => {
       now = next;
       tabs.forEach((tab, i) => {
@@ -400,6 +415,7 @@
       again.classList.toggle("race-away", !measures[now].isTime);
       underline(isFirst);
       if (isFirst) return;
+      colour();
       if (measures[now].isTime) race();
       else show();
     };
@@ -424,11 +440,10 @@
     [...root.children].forEach((child) => child.classList.add("race-unseen"));
     root.prepend(make("div", { className: "race-toy" }, list, about, panel, again));
     const dress = () => {
-      const { own, other } = dyes(root);
-      lanes.forEach((l, i) => {
-        l.loom.fit(i ? other : own);
-        draw(l);
-      });
+      dyed = dyes(root);
+      for (const l of lanes) l.loom.fit(dyed.other);
+      colour();
+      lanes.forEach(draw);
     };
     choose(0, true);
     lanes.forEach((l, i) => (l.value.textContent = `0 ${measures[0].values[i].unit}`));

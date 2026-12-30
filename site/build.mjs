@@ -471,19 +471,22 @@ const bloodScenes = (name) => {
   return [1, 0].map((side) => [...scenes].map((scene) => scene[side]).sort((x, y) => x - y)).map((all) => `${all[0]}–${all.at(-1)}`);
 };
 const WEAVES = "The close weave ends at the lightest of nine scenes, the open one at the heaviest.";
+/** What is said of each, its unit, how it was measured, and its numbers. The last says that the runs of the two overlap. */
 const BLOOD = {
   cpu: ["CPU", "ms", `CPU time for one frame. ${WEAVES}`, () => bloodScenes("CPU time")],
   gpu: ["GPU", "ms", `GPU time for one frame. ${WEAVES}`, () => bloodScenes("GPU time")],
   work: ["Instructions", "M", `Millions of them, for one frame. ${WEAVES}`, () => bloodScenes("Instructions")],
   memory: ["Memory", "MB", "The physical footprint of a window that has nothing to do.", () => bloodRows("Memory at rest")],
-  start: ["Start", "ms", "From the start of the program to its window, slowed down ten times. The five runs of each overlap, so nobody wins.", () => bloodRows("From the start to the window")],
-  opening: ["CPU", "ms", "CPU time of all cores together, up to three seconds after the window shows. The five runs of each overlap, so nobody wins.", () => bloodRows("CPU time up to three seconds")],
+  start: ["Start", "ms", "From the start of the program to its window, slowed down ten times.", () => bloodRows("From the start to the window"), true],
+  opening: ["CPU", "ms", "CPU time of all cores together, up to three seconds after the window shows.", () => bloodRows("CPU time up to three seconds"), true],
   program: ["Program", "MB", "A release build. Built for size, the one of Organza has 1.21 MB.", () => bloodRows("Program file")],
 };
 const bloodRace = (...names) => {
   const rows = names.map((name) => {
-    const [title, unit, about, read] = BLOOD[name];
-    return `<tr><td data-about="${escape(about)}">${title}</td>${read().map((value) => `<td>${value} ${unit}</td>`).join("")}</tr>`;
+    const [title, unit, how, read, isClose] = BLOOD[name];
+    const values = read();
+    const about = isClose ? `${how} ${Number(values[0]) < Number(values[1]) ? "Organza" : "Blood"} is ahead, but the five runs of each overlap.` : how;
+    return `<tr><td data-about="${escape(about)}">${title}</td>${values.map((value) => `<td>${value} ${unit}</td>`).join("")}</tr>`;
   });
   return `<div data-toy="race"><div class="table"><table><thead><tr><th></th><th>Organza</th><th>Blood</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
 };
