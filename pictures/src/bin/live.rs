@@ -1,5 +1,5 @@
 //! The widgets of the website that react, drawn by Organza ahead of time:
-//! `cargo run --release -p organza-macos --example live -- site/live site/img`.
+//! `cargo run --release --manifest-path pictures/Cargo.toml --bin live -- site/live site/img`.
 //!
 //! Each widget is driven with the events a window would give it, and what it
 //! then draws is kept. For each one there is `ID.json`, which says where the
@@ -46,7 +46,7 @@ mod live {
     /// Not on any widget of any stage.
     const NOWHERE: Point = Point { x: 2., y: 2. };
 
-    // ---- The samples, as in the example `site`
+    // ---- The samples, as in the program `site`
 
     fn light() -> Theme {
         Theme {
@@ -367,7 +367,7 @@ mod live {
             Stage { app, w: width as usize * SCALE, h: height as usize * SCALE }
         }
 
-        /// A stage with `el` in its middle, as the example `site` has it.
+        /// A stage with `el` in its middle, as the program `site` has it.
         fn with(size: (f64, f64), theme: &Theme, el: El) -> Stage {
             Stage::new(size, theme.background, |ui| {
                 ui.append(ui.root(), div().size_full().flex_col().items_center().justify_center().child(el));

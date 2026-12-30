@@ -1,4 +1,4 @@
-// The Markdown that the documents of this repository use, as HTML, and the
+// The Markdown that the documents of Organza and of the site use, as HTML, and the
 // colours of the code in it.
 
 export const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

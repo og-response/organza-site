@@ -1,0 +1,19 @@
+# The programs that draw the pictures of the site. Organza lies in the folder organza/ of this repository.
+[package]
+name = "organza-site-pictures"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+organza = { path = "../organza/crates/organza" }
+organza-macos = { path = "../organza/crates/organza-macos" }
+organza-markdown = { path = "../organza/crates/organza-markdown" }
+organza-shell = { path = "../organza/crates/organza-shell" }
+organza-terminal = { path = "../organza/crates/organza-terminal" }
+organza-widgets = { path = "../organza/crates/organza-widgets" }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

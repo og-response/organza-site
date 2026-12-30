@@ -1,8 +1,8 @@
 // Builds the website into site/dist with Node alone: `node site/build.mjs`.
-// The guide, the changelog, the roadmap and the comparison are read from the
-// repository, and the code beside each picture from the example that drew it,
-// so the site cannot say something else than the project does. The build stops
-// at a link or a picture that leads nowhere.
+// The guide, the changelog, the roadmap and the comparison are read from Organza
+// itself, which lies in the folder organza/, and the code beside each picture from
+// the program that drew it, so the site cannot say something else than the project
+// does. The build stops at a link or a picture that leads nowhere.
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,15 +18,23 @@ const dist = join(here, "dist");
 const out = join(here, `dist-${process.pid}`);
 process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const GITHUB = "https://github.com/og-response/organza";
-const ADDRESS = "https://og-response.github.io/organza/";
+const ADDRESS = "https://og-response.github.io/organza-site/";
 const read = (path) => readFileSync(join(repo, path), "utf8");
+/** Organza: a clone of its repository, or a link to one. */
+const organza = join(repo, "organza");
+if (!existsSync(join(organza, "docs/GUIDE.md"))) {
+  console.error("Organza is not here. In the root of this repository: git clone https://github.com/og-response/organza");
+  process.exit(1);
+}
+/** A file of Organza. */
+const project = (path) => readFileSync(join(organza, path), "utf8");
 
 /** The skill for AI agents. The site has its files under skill/. */
 const SKILL = "skills/organza/";
 
-/** The code between `// sample: NAME` and `// end` of the example that draws the pictures. */
+/** The code between `// sample: NAME` and `// end` of the program that draws the pictures. */
 const samples = new Map(
-  [...read("crates/organza-macos/examples/site.rs").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
+  [...read("pictures/src/bin/site.rs").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
     ([, name, code]) => [name, code.replace(/^ {4}/gm, "").trimEnd()],
   ),
 );
@@ -228,7 +236,7 @@ const GUIDE = [
   ["Cost", ["What costs what", "Memory at rest", "An allocator on Windows", "A smaller program file"]],
 ];
 
-const [guideIntro, ...guideParts] = read("docs/GUIDE.md").split(/^## /m);
+const [guideIntro, ...guideParts] = project("docs/GUIDE.md").split(/^## /m);
 const parts = guideParts.map((part) => {
   const [title, ...rest] = part.split("\n");
   return { title, path: `guide/${slug(title)}.html`, body: rest.join("\n") };
@@ -251,7 +259,7 @@ for (const p of parts) {
   for (const [, title] of p.body.replace(/^```[\s\S]*?^```/gm, "").matchAll(/^###+ (.*)$/gm)) anchors.set(slug(title), `${p.path}#${slug(title)}`);
 }
 
-/** Where a link in a file of the repository leads on the site. `dir` is the folder of the file. */
+/** Where a link in a file of Organza leads on the site. `dir` is the folder of the file. */
 const links = (root, dir) => (to) => {
   if (/^[a-z]+:/.test(to)) return to;
   if (to.startsWith("#")) return dir === "docs" && anchors.has(to.slice(1)) ? root + anchors.get(to.slice(1)) : to;
@@ -442,10 +450,10 @@ ${news.map((n) => `<entry><title>${escape(n.title)}</title><id>${ADDRESS}${n.pat
 </feed>
 `;
 
-// ---- Pages that are files of the repository
+// ---- Pages that are files of Organza
 
 function file(path, source, title, about) {
-  const text = read(source).replace(/^# .*\n/, "");
+  const text = project(source).replace(/^# .*\n/, "");
   const link = links("", posix.dirname(source));
   put(path, { title: `${title} – Organza`, about, body: "file", main: `<article class="text alone"><h1>${title}</h1>${twin(path, title, text, link)}${markdown(text, { link, code })}</article>` });
 }
@@ -453,7 +461,7 @@ file("changelog.html", "CHANGELOG.md", "Changelog", "Every notable change to Org
 file("roadmap.html", "ROADMAP.md", "Roadmap", "What Organza has, what comes next and what comes after 0.1.");
 
 /** The same small app in Blood and in Organza, as a table that race.js turns into cloth. */
-const blood = read("docs/COMPARISON-BLOOD.md");
+const blood = project("docs/COMPARISON-BLOOD.md");
 const bloodRows = (start) => {
   const row = blood.split("\n").find((line) => line.startsWith(`| ${start}`)) ?? fail(`docs/COMPARISON-BLOOD.md has no row "${start}"`);
   const [theirs, ours] = row.split("|").slice(2, 4).map((cell) => cell.match(/[\d.]+/)[0]);
@@ -495,7 +503,7 @@ const bloodRace = (...names) => {
 const COMPARED = [["compare.html", "GPUI"], ["compare-blood.html", "Blood"], ["compare-bamboui.html", "BamboUI"]];
 function versus(path, source, other, about, sides, text, change) {
   const link = links("", "docs");
-  const whole = twin(path, `Organza and ${other}`, read(source).replace(/^# .*\n/, ""), link);
+  const whole = twin(path, `Organza and ${other}`, project(source).replace(/^# .*\n/, ""), link);
   const { marked, picture } = tally(markdown(text, { link, code }), sides);
   const others = COMPARED.map(([to, name]) => `<a href="${to}"${to === path ? ' aria-current="page"' : ""}>${name}</a>`).join("");
   put(path, {
@@ -515,7 +523,7 @@ versus(
   "GPUI is the framework of the Zed editor, and the nearest relative of Organza. Here is what each one has, feature by feature.",
   ["Organza", "GPUI"],
   // The places in the sources are for a reader of the file, and make the tables too wide for a page.
-  read("docs/COMPARISON.md").replace(/^# .*\n/, "").replace(/^(\|.*)\|[^|\n]*\|$/gm, "$1|").replace(/\*\*How to read it\.\*\*[\s\S]*?(?=\n\nGPUI has more)/, `The file and line behind each claim are in [the comparison on GitHub](${GITHUB}/blob/main/docs/COMPARISON.md).`),
+  project("docs/COMPARISON.md").replace(/^# .*\n/, "").replace(/^(\|.*)\|[^|\n]*\|$/gm, "$1|").replace(/\*\*How to read it\.\*\*[\s\S]*?(?=\n\nGPUI has more)/, `The file and line behind each claim are in [the comparison on GitHub](${GITHUB}/blob/main/docs/COMPARISON.md).`),
   (html, picture) => html.replace("</p>", `</p>${picture}`),
 );
 versus(
@@ -541,7 +549,7 @@ versus(
   "BamboUI",
   "BamboUI is a young framework for C++ that draws on the GPU too. We wrote its authors' own two benchmark pages with Organza and measured both.",
   ["BamboUI", "Organza"],
-  read("docs/COMPARISON-BAMBOUI.md").replace(/^# .*\n/, ""),
+  project("docs/COMPARISON-BAMBOUI.md").replace(/^# .*\n/, ""),
   (html, picture) => {
     const pictured = html.replace(/(<h2 id="what-each-one-has">.*?<\/h2>)/, `$1${picture}`);
     if (!pictured.includes('class="tally"')) fail("docs/COMPARISON-BAMBOUI.md: no place for the threads");
@@ -559,8 +567,8 @@ const prompt = () => {
 };
 /** The app that an agent made from the prompt, in both tones. */
 const made = (root) => `<figure class="made"><div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>${["light", "dark"].map((tone) => `<img class="on-${tone}" src="${root}agents/made-${tone}.png" width="960" height="640" alt="${escape(wish.alt)}" loading="lazy">`).join("")}</div><figcaption>${escape(wish.made)}</figcaption></figure>`;
-const kilobytes = (...names) => `${Math.round(names.reduce((sum, name) => sum + read(SKILL + name).length, 0) / 1024)} KB`;
-const count = (name, what) => (read(SKILL + name).match(what) ?? []).length;
+const kilobytes = (...names) => `${Math.round(names.reduce((sum, name) => sum + project(SKILL + name).length, 0) / 1024)} KB`;
+const count = (name, what) => (project(SKILL + name).match(what) ?? []).length;
 
 const agents = page("site/agents.md");
 const forAgents = {
@@ -628,10 +636,10 @@ twin("index.html", home.title, `${home.about}\n\n${home.body.replace(/^\{\{\w+\}
 // ---- What was measured
 
 const measured = page("site/results.md");
-const sets = results(read("BENCHMARKS.md"), blood);
+const sets = results(project("BENCHMARKS.md"), blood);
 const plain = (text) => markdown(text, { link: links("", ""), code });
 /** The table of the roadmap: where, against whom, our number, theirs, and how it stands. */
-const behind = read("ROADMAP.md").match(/^\| Where \| Against [\s\S]*?(?=\n\n)/m)?.[0] ?? fail("ROADMAP.md has no table of where Organza is behind");
+const behind = project("ROADMAP.md").match(/^\| Where \| Against [\s\S]*?(?=\n\n)/m)?.[0] ?? fail("ROADMAP.md has no table of where Organza is behind");
 const tests = read("site/results/tests.md").trim();
 const again = "```sh\ngit clone https://github.com/og-response/organza && cd organza\ncargo build --release -p organza-perf\ntarget/release/organza-perf --headless --auto --json report.json\npython3 bench/ci_summary.py report.json\n```";
 /** The roadmap calls the scenes as the program does, the page as a visitor does. */
@@ -715,12 +723,12 @@ ${components.map((c) => `- [${c.title}](${at(c.path)}): ${c.about}`).join("\n")}
 - [Changelog](${at("changelog.html")})
 ${news.map((n) => `- [${n.title}](${at(n.path)}): ${n.about}`).join("\n")}
 `;
-const skill = (name) => read(SKILL + name).replace(/^---\n[\s\S]*?\n---\n/, "").trim();
+const skill = (name) => project(SKILL + name).replace(/^---\n[\s\S]*?\n---\n/, "").trim();
 /** One file for an agent that reads once: each document begins with its address. */
 const whole = [
   [`${ADDRESS}skill/SKILL.md`, skill("SKILL.md")],
   [`${ADDRESS}skill/references/recipes.md`, skill("references/recipes.md")],
-  [`${ADDRESS}skill/assets/starter/src/main.rs`, `\`\`\`rust\n${read(`${SKILL}assets/starter/src/main.rs`).trim()}\n\`\`\``],
+  [`${ADDRESS}skill/assets/starter/src/main.rs`, `\`\`\`rust\n${project(`${SKILL}assets/starter/src/main.rs`).trim()}\n\`\`\``],
   ...[...guideOrder, ...components].map((p) => [at(p.path), twins.get(`${p.path}.md`).trim()]),
   [`${ADDRESS}skill/references/api.md`, skill("references/api.md")],
 ].map(([from, text]) => `<!-- ${from} -->\n\n${text}`).join("\n\n");
@@ -741,7 +749,7 @@ for (const [path, text] of twins) {
 }
 writeFileSync(join(out, "llms.txt"), llms);
 writeFileSync(join(out, "llms-full.txt"), `${whole}\n`);
-cpSync(join(repo, SKILL), join(out, "skill"), { recursive: true });
+cpSync(join(organza, SKILL), join(out, "skill"), { recursive: true });
 mkdirSync(join(out, "agents"), { recursive: true });
 for (const tone of ["light", "dark"]) cpSync(join(here, `agents/made-${tone}.png`), join(out, `agents/made-${tone}.png`));
 writeFileSync(join(out, ".nojekyll"), "");

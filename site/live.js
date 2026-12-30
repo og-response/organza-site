@@ -10,7 +10,7 @@
 // - The page shows the <img> of its tone and hides the other. They stay where they are and give
 //   the size. Inside a link the picture answers only to the mouse above it, and the link works.
 // - The folder `live/` beside this script: for each widget a JSON file and a picture for each tone,
-//   written by `cargo run --release -p organza-macos --example live -- site/live site/img`.
+//   written by `sh site/pictures.sh`.
 // - The event `tone` on `document` when the colours of the page change.
 // Without the folder, or opened from disk, the pictures stay still.
 (() => {

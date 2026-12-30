@@ -1,5 +1,5 @@
 //! The pictures of the website, drawn by Organza without a window:
-//! `cargo run --release -p organza-macos --example site -- DIR`. Each picture is
+//! `cargo run --release --manifest-path pictures/Cargo.toml --bin site -- DIR`. Each picture is
 //! written twice, light and dark. The code between `// sample: NAME` and
 //! `// end` is what the website shows beside the picture of that name, so the
 //! code on the site is code that compiles.

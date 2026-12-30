@@ -9,7 +9,7 @@
 //   </div>
 // - `data-from` is where the files of site/cells are, seen from the page: cells.json and
 //   {wide,narrow}-{light,dark}[-changed].png, all written by
-//   `cargo run --release -p organza-macos --example cells -- site/cells`. Without it, "cells/".
+//   `sh site/pictures.sh`. Without it, "cells/".
 // - The two <img> are what is there without the script. They leave once the toy is ready. The
 //   element may also be empty.
 // - Where the element is wider than 72rem, the switch and the count stand beside the table.

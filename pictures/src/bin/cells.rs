@@ -1,5 +1,5 @@
 //! The table of the website's toy "change one cell", drawn by Organza without a window:
-//! `cargo run --release -p organza-macos --example cells -- site/cells`.
+//! `cargo run --release --manifest-path pictures/Cargo.toml --bin cells -- site/cells`.
 //!
 //! It writes the stock list of a cloth shop at rest and with every cell changed, light and
 //! dark, wide and narrow, and `cells.json`: where each cell is, and which pixels a change of

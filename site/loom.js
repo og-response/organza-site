@@ -4,8 +4,7 @@
 // are loaded. The page provides:
 //   <div data-loom="wide" data-from="loom/"> the two <img> of the window </div>
 // with the weave FIRST open. `loom.json` and the pictures are written by
-//   cargo run --release -p organza-macos --example loom -- site/img DIR
-//   node site/webp.mjs DIR site/loom
+//   sh site/pictures.sh
 (() => {
   const FIRST = 5;
   const tone = () => (getComputedStyle(document.documentElement).colorScheme.includes("dark") ? "dark" : "light");

@@ -3,12 +3,12 @@
 //! draft, and the cloth is worked out from the three of them. Press or drag
 //! over their cells to change them.
 //!
-//! `cargo run -p organza-macos --example loom` opens the window.
-//! `cargo run --release -p organza-macos --example loom -- DIR` writes the
+//! `cargo run --manifest-path pictures/Cargo.toml --bin loom` opens the window.
+//! `cargo run --release --manifest-path pictures/Cargo.toml --bin loom -- DIR` writes the
 //! pictures of the website into DIR and opens no window. A second folder gets
 //! the window with each draft of the list open, where the list is pressed, and
 //! which parts of the window a draft changes.
-//! `cargo test -p organza-macos --example loom` checks the weaving.
+//! `cargo test --manifest-path pictures/Cargo.toml` checks the weaving.
 
 // The window is macOS only; elsewhere only the tests use the model.
 #![cfg_attr(not(target_os = "macos"), allow(dead_code))]
