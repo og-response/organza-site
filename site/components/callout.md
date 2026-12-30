@@ -1,7 +1,7 @@
 ---
 title: Callout
-group: Widgets
-order: 9.4
+group: Telling the state
+order: 63
 about: A note, a warning or an error that stays in the page.
 alt: Four tinted boxes with a sign: a warning about a full disk with a button, a green one, a red one and a grey one
 guide: widgets-and-themes

@@ -1,7 +1,7 @@
 ---
 title: Card and group box
-group: Widgets
-order: 7.6
+group: Pages and places
+order: 29
 about: A box around what belongs together, with a title or without.
 alt: A box with the title Delivery, an address and a checked checkbox
 guide: widgets-and-themes

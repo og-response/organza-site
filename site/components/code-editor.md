@@ -1,7 +1,7 @@
 ---
 title: Code editor
-group: Widgets
-order: 7.05
+group: Text and values
+order: 24
 about: Code with colours and line numbers, which the user edits.
 alt: An editor with a Rust program, in which a part of three lines is selected
 guide: widgets-and-themes

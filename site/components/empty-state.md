@@ -1,7 +1,7 @@
 ---
 title: Empty state
-group: Widgets
-order: 11.4
+group: Telling the state
+order: 64
 about: What a list shows when there is nothing in it.
 alt: The words No notes yet, a line under them and the button New note
 guide: widgets-and-themes

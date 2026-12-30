@@ -1,7 +1,7 @@
 ---
 title: Icons
 group: Elements
-order: 23
+order: 82
 about: SVG shapes drawn in the colour of the text around them.
 alt: Six icons: search, star, folder, mail, bolt and sparkle
 guide: images-and-icons

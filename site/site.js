@@ -59,6 +59,9 @@ for (const button of document.querySelectorAll("[data-copy]")) {
 for (const side of document.querySelectorAll(".side")) {
   // On a narrow window the list starts closed, above the text.
   if (matchMedia("(max-width: 62rem)").matches) side.querySelector("details").open = false;
+  // The list scrolls by itself, so it is brought to where the visitor is.
+  const [list, now] = [side.querySelector("details"), side.querySelector("[aria-current]")];
+  if (now && list.scrollHeight > list.clientHeight) list.scrollTop = now.offsetTop - list.offsetTop - list.clientHeight / 2;
   side.querySelector("input").addEventListener("input", (event) => {
     const wanted = event.target.value.trim().toLowerCase();
     let left = 0;

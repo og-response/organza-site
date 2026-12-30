@@ -6,6 +6,7 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
+import { forThisOne, has } from "./has.mjs";
 import { escape, highlight, markdown, slug } from "./markdown.mjs";
 import { NAMES, SCENES, asTables, results } from "./results.mjs";
 import { weave } from "./weave.mjs";
@@ -32,18 +33,19 @@ const project = (path) => readFileSync(join(organza, path), "utf8");
 /** The skill for AI agents. The site has its files under skill/. */
 const SKILL = "skills/organza/";
 
-/** The code between `// sample: NAME` and `// end` of the program that draws the pictures. */
+/** The code between `// sample: NAME` and `// end` of the programs that draw the pictures. */
+const programs = [...["site", "kit", "menus", "depth", "letters"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
 const samples = new Map(
-  [...read("pictures/src/bin/site.rs").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
+  [...programs.map(read).join("\n").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
     ([, name, code]) => [name, code.replace(/^ {4}/gm, "").trimEnd()],
   ),
 );
 
-/** `key: value` lines between two `---`, then the text. */
+/** `key: value` lines between two `---`, then the text. One with `needs` is for an Organza that has that: see has.mjs. */
 function page(path) {
   const [, head, body] = read(path).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   const fields = head.split("\n").map((line) => line.match(/^(\w+):\s*(.*)$/).slice(1));
-  return { ...Object.fromEntries(fields), body };
+  return { ...Object.fromEntries(fields), body: forThisOne(body) };
 }
 
 const pages = new Map();
@@ -69,6 +71,8 @@ const TOYS = [
   ["data-loom", "loom.js"],
   ["data-cloth", "cloth.js"],
   ["data-live=", "live.js"],
+  ["data-film=", "film.js", "film.css"],
+  ['data-toy="backgrounds"', "film.js", "backgrounds.js", "film.css"],
   ['data-toy="cells"', "cells.js", "cells.css"],
   ['data-toy="race"', "race.js", "race.css"],
   ['data-toy="stitches"', "choice.js", "stitches.js", "race.css", "results.css"],
@@ -309,6 +313,7 @@ const FOR = {
   "Updates from other threads": "Bring the result of slow work back to the page.",
   Folders: "Read a folder, follow its changes, change it.",
   "Timers and frames": "Do something later, or at each refresh of the display.",
+  "Tools for a running app": "Look into a page while it runs, and let an AI agent use it.",
   Accessibility: "What a screen reader reads, and how to name things.",
   "Testing headless": "Press keys and save pictures with no window.",
   "In a browser": "The same program in a canvas, drawn by WebGPU.",
@@ -335,16 +340,34 @@ put("guide/index.html", {
 const components = readdirSync(join(here, "components"))
   .filter((file) => file.endsWith(".md"))
   .map((file) => ({ ...page(`site/components/${file}`), id: file.slice(0, -3), path: `components/${file.slice(0, -3)}.html` }))
+  .filter((c) => !c.needs || has(c.needs))
   .sort((a, b) => a.order - b.order);
+const all = readdirSync(join(here, "components")).map((file) => file.slice(0, -3));
 const kinds = [...new Set(components.map((c) => c.group))];
 const componentLinks = kinds.map((kind) => [kind, components.filter((c) => c.group === kind).map((c) => [c.path, c.title])]);
 
-const still = (root, c, tag = "span") => `<${tag} class="shot" data-live="${c.id}">${picture(root, c.id, c.alt)}</${tag}>`;
+/** What a component looks like: a picture, which live.js brings to life, or one that film.js can play. */
+const still = (root, c, tag = "span") => {
+  if (c.toy) return `<${tag} class="shot" data-film="${root}films/backgrounds/aurora"><img src="${root}img/backgrounds/aurora.jpg" width="640" height="360" alt="${escape(c.alt)}" loading="lazy"></${tag}>`;
+  return `<${tag} class="shot" ${c.film ? `data-film="${root}films/${c.id}" data-tones` : `data-live="${c.id}"`}>${picture(root, c.id, c.alt)}</${tag}>`;
+};
+
+const BACKGROUNDS = ["silk", "aurora", "bloom", "pond", "beams", "drift", "mercury", "terrain", "strings", "dune", "lagoon", "mosaic"];
+/** All the moving backgrounds: a large one, and a small picture of each to choose it by. */
+const backgrounds = (root) => {
+  const first = "aurora";
+  const title = (name) => name[0].toUpperCase() + name.slice(1);
+  const choices = BACKGROUNDS.map((name) => `<label><input type="radio" name="background" value="${name}"${name === first ? " checked" : ""}><img src="${root}img/backgrounds/${name}-small.jpg" width="120" height="68" alt="" loading="lazy"><span>${title(name)}</span></label>`);
+  return `<div data-toy="backgrounds" data-from="${root}"><span class="shot"><img src="${root}img/backgrounds/${first}.jpg" width="1280" height="720" alt="The background ${title(first)}" loading="lazy"></span><fieldset><legend>Background</legend>${choices.join("")}</fieldset></div>`;
+};
+/** `{{sample:NAME}}` is code from the programs, and `{{picture:NAME|what is on it}}` a picture that they drew. */
+const PART = /\{\{(sample|picture):([^}|]+)(?:\|([^}]*))?\}\}/g;
+const partOf = (root) => (_, what, name, alt) => (what === "sample" ? sample(name) : `<figure class="shot">${picture(root, name, alt)}</figure>`);
 
 for (const c of components) {
   const more = c.guide ? `<p class="more"><a href="../${anchors.get(c.guide) ?? fail(`${c.id}: the guide has no "${c.guide}"`)}">More about this in the guide</a></p>` : "";
   const [notes, ...extra] = c.body.split(/^(?=## )/m);
-  const said = `${c.about}\n\n\`\`\`rust\n${samples.get(c.id)}\n\`\`\`\n\n${c.body.replace(/^\{\{sample:(\S+)\}\}$/gm, (_, name) => `\`\`\`rust\n${samples.get(name)}\n\`\`\``)}${c.guide ? `\n\n[More about this in the guide](../${anchors.get(c.guide)})` : ""}`;
+  const said = `${c.about}\n\n\`\`\`rust\n${samples.get(c.id)}\n\`\`\`\n\n${c.body.replace(PART, (_, what, name, alt) => (what === "sample" ? `\`\`\`rust\n${samples.get(name)}\n\`\`\`` : `Picture: ${alt}.`))}${c.guide ? `\n\n[More about this in the guide](../${anchors.get(c.guide)})` : ""}`;
   const i = components.indexOf(c);
   put(c.path, {
     title: `${c.title} – Organza components`,
@@ -352,9 +375,9 @@ for (const c of components) {
     at: "components/index.html",
     body: "with-side",
     main: `${side("../", "Components", componentLinks, c.path)}<article class="text part"><h1>${escape(c.title)}</h1><p class="lead">${escape(c.about)}</p>${twin(c.path, c.title, said)}
-${still("../", c, "figure")}
+${c.toy ? backgrounds("../") : still("../", c, "figure")}
 <div class="use"><div class="how">${sample(c.id)}</div><div class="notes">${markdown(notes, { link: (to) => to, code })}${more}</div></div>
-${markdown(extra.join(""), { link: (to) => to, code }).replace(/<p>\{\{sample:(\S+)\}\}<\/p>/g, (_, name) => sample(name))}
+${markdown(extra.join(""), { link: (to) => to, code }).replace(new RegExp(`<p>${PART.source}</p>`, "g"), partOf("../"))}
 ${turns("../", components[i - 1], components[i + 1], "Component pages")}</article>`,
   });
 }
@@ -362,12 +385,13 @@ function fail(why) {
   throw new Error(why);
 }
 
-/** Pieces sewn together in three stacks of different widths, so that the seams do not meet. */
+/** Pieces sewn together in three stacks of different widths, so that the seams do not meet. Those that wait for Organza are left out. */
 const quilt = (root, stacks) =>
   `<div class="quilt">${stacks
     .map((ids) => {
       const patches = ids.map((id) => {
-        const c = components.find((c) => c.id === id) ?? fail(`there is no component "${id}"`);
+        const c = components.find((c) => c.id === id);
+        if (!c) return all.includes(id) ? "" : fail(`there is no component "${id}"`);
         return `<div class="patch">${still(root, c)}<a href="${root}${c.path}">${escape(c.title)}</a></div>`;
       });
       return `<div class="stack">${patches.join("")}</div>`;
@@ -375,15 +399,41 @@ const quilt = (root, stacks) =>
     .join("")}</div>`;
 
 const QUILTS = {
-  Widgets: [
-    ["button", "table", "switch", "date-picker", "avatar", "toast", "tabs", "card", "scroll-area", "progress", "split-pane", "key-cap", "empty-state", "code-editor"],
-    ["dialog", "combobox", "slider", "badge", "tree", "text-field", "accordion", "meter", "rolling-number", "tooltip", "radio-group", "number-field", "divider", "select", "color-picker"],
-    ["theme", "command-palette", "icon-button", "menu", "calendar", "segmented", "callout", "popover", "text-area", "drawer", "skeleton", "checkbox", "terminal"],
+  "Buttons and choices": [
+    ["button", "switch", "menu-button", "segmented", "rating"],
+    ["checkbox", "slider", "radio-group", "toggle-button"],
+    ["icon-button", "combobox", "multi-select", "select"],
+  ],
+  "Text and values": [
+    ["text-field", "date-picker", "number-field"],
+    ["field", "code-field", "color-picker"],
+    ["text-area", "time-field", "code-editor", "calendar", "shortcut-field"],
+  ],
+  "Pages and places": [
+    ["sidebar", "tabs", "card", "scroll-area", "breadcrumb"],
+    ["accordion", "stepper", "carousel", "pagination", "divider"],
+    ["dock", "settings", "toolbar", "split-pane"],
+  ],
+  "Over the page": [
+    ["menu", "tooltip", "toast"],
+    ["dialog", "hover-card", "popover"],
+    ["command-palette", "confirm", "drawer"],
+  ],
+  "Showing data": [
+    ["table", "avatar", "key-cap", "description-list"],
+    ["tree", "pie-chart", "rolling-number", "badge"],
+    ["chart", "diff", "chat", "terminal"],
+  ],
+  "Telling the state": [["progress", "skeleton"], ["meter"], ["callout", "empty-state"]],
+  Effects: [
+    ["tilt-card", "morph-code", "raised-button", "card-pile"],
+    ["moving-text", "card-flow", "loading-screen", "lens-text"],
+    ["moving-backgrounds", "card-ring", "pointer-effects", "flip-card"],
   ],
   Elements: [
-    ["text", "icons", "virtual-list"],
-    ["grid", "image", "virtual-grid"],
-    ["markdown", "effects", "rich-text", "canvas"],
+    ["text", "icons", "virtual-list", "theme"],
+    ["grid", "image", "virtual-grid", "gradient-text", "depth"],
+    ["markdown", "effects", "rich-text", "canvas", "frosted-glass"],
   ],
 };
 for (const c of components) if (!QUILTS[c.group]?.flat().includes(c.id)) fail(`${c.id} has no place in the quilt of ${c.group}`);
@@ -393,9 +443,9 @@ put("components/index.html", {
   about: "Every widget and element of Organza, with a picture that it drew and the code that made it.",
   at: "components/index.html",
   dye: "cobalt",
-  main: `<div class="swathe dye dye-cobalt"><header class="head"><h1>Components</h1><p class="lead">Organza drew all of them, from the code on their pages. Widgets are methods of a <a href="theme.html">Theme</a> and return an element, so you can chain more on them.</p></header></div>
+  main: `<div class="swathe dye dye-cobalt"><header class="head"><h1>Components</h1><p class="lead">Organza drew all ${components.length} of them, from the code on their pages. Widgets are methods of a <a href="theme.html">Theme</a> and return an element, so you can chain more on them.</p></header></div>
 ${kinds.map((kind, i) => `<section class="swathe sheet kind${i ? " sewn-on" : ""}"><h2>${kind}</h2>${quilt("../", QUILTS[kind])}</section>`).join("")}
-<div class="wide"><section class="kind missing"><h2>Not in Organza yet</h2><p class="measure">Menus inside menus, and cells of a table that you can edit. You can build them from the elements above. To say what you need first, <a href="${GITHUB}/issues">open an issue</a>.</p></section></div>`,
+<div class="wide"><section class="kind missing"><h2>Not in Organza yet</h2><p class="measure">${has("checked_when") ? "Cells of a table that you can edit, and a chart that zooms. You can build them" : "Menus inside menus, and cells of a table that you can edit. You can build them"} from the elements above. To say what you need first, <a href="${GITHUB}/issues">open an issue</a>.</p></section></div>`,
 });
 
 // ---- News
@@ -404,7 +454,8 @@ const news = readdirSync(join(here, "news"))
   .filter((file) => file.endsWith(".md"))
   .sort()
   .reverse()
-  .map((file) => ({ ...page(`site/news/${file}`), date: file.slice(0, 10), path: `news/${file.slice(0, -3)}.html` }));
+  .map((file) => ({ ...page(`site/news/${file}`), date: file.slice(0, 10), path: `news/${file.slice(0, -3)}.html` }))
+  .filter((n) => !n.needs || has(n.needs));
 
 /** Each post has a cloth of its own, woven from its name. */
 const COLOURS = [
@@ -567,7 +618,7 @@ const prompt = () => {
 };
 /** The app that an agent made from the prompt, in both tones. */
 const made = (root) => `<figure class="made"><div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>${["light", "dark"].map((tone) => `<img class="on-${tone}" src="${root}agents/made-${tone}.png" width="960" height="640" alt="${escape(wish.alt)}" loading="lazy">`).join("")}</div><figcaption>${escape(wish.made)}</figcaption></figure>`;
-const kilobytes = (...names) => `${Math.round(names.reduce((sum, name) => sum + project(SKILL + name).length, 0) / 1024)} KB`;
+const kilobytes = (...names) => `${Math.round(names.reduce((sum, name) => sum + project(SKILL + name).length, 0) / 1024)}\u00a0KB`;
 const count = (name, what) => (project(SKILL + name).match(what) ?? []).length;
 
 const agents = page("site/agents.md");
@@ -603,13 +654,15 @@ const blocks = {
   cells: () => `<div data-toy="cells" data-from="cells/">${["light", "dark"].map((tone) => `<img class="on-${tone}" src="cells/wide-${tone}.png" width="736" height="542" loading="lazy" alt="A table of cloths with their colour, width, metres left, price and sales">`).join("")}</div>`,
   counter: () => still("", { id: "counter", alt: "A window with the number 0 and a button that says Add one" }, "figure") + sample("counter"),
   widgets: () => quilt("", [["button", "menu", "slider", "switch"], ["dialog", "select", "tooltip"], ["virtual-list", "markdown"]]) + `<p class="all wide"><a class="go quiet" href="components/index.html">See all ${components.length} components</a></p>`,
+  effects: () => quilt("", [["tilt-card", "card-pile"], ["moving-text", "card-flow"], ["card-ring", "pointer-effects"]]),
+  backgrounds: () => backgrounds(""),
   blood: () => bloodRace("cpu", "gpu", "memory", "start", "program"),
   agents: () => prompt() + made(""),
   race: () => `<div data-toy="race">${markdown(read("site/news/2026-12-22-measured-on-windows.md").match(/^\|[\s\S]*?(?=\n\n)/m)[0], { link: (to) => to, code })}</div>`,
   news: () => `<ol class="posts">${news.slice(0, 4).map((n) => teaser("", n)).join("")}</ol><p class="all"><a href="news/index.html">All news</a></p>`,
 };
 /** The cloth that each part of the first page is made of. */
-const DYES = { cells: "dye dye-cobalt", counter: "", widgets: "sheet", race: "dye dye-navy", blood: "dye dye-navy sewn-on", agents: "dye dye-gold", news: "", last: "sheet" };
+const DYES = { cells: "dye dye-cobalt", counter: "", widgets: "sheet", effects: "sheet sewn-on", backgrounds: "", race: "dye dye-navy", blood: "dye dye-navy sewn-on", agents: "dye dye-gold", news: "", last: "sheet" };
 /** A part of the first page: its words, and the thing that shows them to be true. */
 const bolt = (text, blocks, DYES) => {
   const name = text.match(/\{\{(\w+)\}\}/)?.[1];
@@ -618,7 +671,7 @@ const bolt = (text, blocks, DYES) => {
   const [head, ...rest] = html(words).split(/(?<=<\/h2>)/);
   const thing = name ? `<div class="thing">${blocks[name]()}</div>` : "";
   // A quilt goes from edge to edge of the window.
-  const isWide = name === "widgets";
+  const isWide = name === "widgets" || name === "effects";
   return `<section class="swathe ${DYES[name ?? "last"]}"><div class="bolt of-${name ?? "last"}"><header>${head}<div class="words">${rest.join("")}</div></header>${isWide ? "" : thing}${after.trim() ? `<div class="after">${html(after)}</div>` : ""}</div>${isWide ? thing : ""}</section>`;
 };
 put("index.html", {
@@ -734,7 +787,7 @@ const whole = [
 ].map(([from, text]) => `<!-- ${from} -->\n\n${text}`).join("\n\n");
 
 mkdirSync(out, { recursive: true });
-const files = ["style.css", "site.js", "motion.js", "icon.svg", "img", ...TOYS.flatMap(([, ...names]) => names), "live", "cells", "loom", "results"];
+const files = ["style.css", "site.js", "motion.js", "icon.svg", "img", ...TOYS.flatMap(([, ...names]) => names), "live", "films", "cells", "loom", "results"];
 for (const name of files) if (existsSync(join(here, name))) cpSync(join(here, name), join(out, name), { recursive: true });
 mkdirSync(join(out, "woven"));
 for (const [name, picture] of woven) writeFileSync(join(out, name), picture);

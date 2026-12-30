@@ -1,7 +1,7 @@
 ---
 title: Drawer
-group: Widgets
-order: 9.2
+group: Over the page
+order: 43
 about: A panel that slides in from an edge of the window.
 alt: A drawer at the left edge with three buttons, over a dimmed page
 guide: widgets-and-themes

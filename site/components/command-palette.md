@@ -1,7 +1,7 @@
 ---
 title: Command palette
-group: Widgets
-order: 8.1
+group: Over the page
+order: 47
 about: Finds a command as the user types, and runs it.
 alt: A command palette with the letter o typed and four commands that have it
 guide: widgets-and-themes

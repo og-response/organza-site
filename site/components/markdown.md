@@ -1,7 +1,7 @@
 ---
 title: Markdown
 group: Elements
-order: 22
+order: 81
 fills: yes
 about: Markdown as text that can be selected, also while it streams in.
 alt: A heading, a code block with colours and a table, drawn from Markdown

@@ -1,7 +1,7 @@
 ---
 title: Text
 group: Elements
-order: 20
+order: 78
 about: One style of text, on one line or many.
 alt: Samples of text: bold, numbers that line up, a clamped line, a name cut in its middle and emoji
 guide: text

@@ -1,7 +1,7 @@
 ---
 title: Text area
-group: Widgets
-order: 3
+group: Text and values
+order: 15
 about: Several lines of text that grow with what is typed.
 alt: A field with two lines of text and room for a third
 guide: input-and-focus

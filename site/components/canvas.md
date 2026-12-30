@@ -1,7 +1,7 @@
 ---
 title: Canvas
 group: Elements
-order: 25
+order: 84
 about: Your own drawing: lines, polygons, arcs and rectangles.
 alt: A line chart with a filled area under the line
 guide: canvas

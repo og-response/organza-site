@@ -1,7 +1,7 @@
 ---
 title: Terminal
-group: Widgets
-order: 7.06
+group: Showing data
+order: 54
 about: A terminal on the page, in which the shell of the user or any other program runs.
 alt: A terminal with the coloured output of a build and its tests, and a prompt below it
 guide: a-terminal

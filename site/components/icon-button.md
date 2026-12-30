@@ -1,7 +1,7 @@
 ---
 title: Icon button
-group: Widgets
-order: 1.1
+group: Buttons and choices
+order: 2
 about: A button with an icon and no words.
 alt: Four square buttons in a row: a plus in a box with a border, a magnifying glass under the pointer, a star and an arrow down
 guide: widgets-and-themes

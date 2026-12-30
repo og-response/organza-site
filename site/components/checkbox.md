@@ -1,7 +1,7 @@
 ---
 title: Checkbox
-group: Widgets
-order: 4
+group: Buttons and choices
+order: 5
 about: Turns one option on or off, with its label beside it.
 alt: A checked box named Notify me and an empty one named Send the newsletter
 guide: widgets-and-themes

@@ -1,7 +1,7 @@
 ---
 title: Rolling number
-group: Widgets
-order: 11.3
+group: Showing data
+order: 59
 about: A number whose digits roll to their next value, like those of a counter.
 alt: The words Sold today above a large amount of money, whose last digits are on the way from one value to the next
 guide: widgets-and-themes

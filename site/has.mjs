@@ -1,0 +1,23 @@
+// What the Organza in the folder organza/ has. A page about something that is not merged yet waits for it: it says
+// `needs: NAME` at its top, or has the words between `{{with NAME}}` and `{{end}}`. The site is built again after each
+// change of Organza, so such a page goes online by itself, and nothing here is shown before it is there.
+//
+// `node site/has.mjs` prints the features of pictures/Cargo.toml that this Organza can build.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+/** Every public name of Organza, as `- \`.name(…)\`` or `- \`Type::name(…)\``, under the name of its crate. */
+const names = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../organza/skills/organza/references/api.md"), "utf8");
+
+/** Whether there is a method, a function or a crate of that name. Several names, with spaces between them, all have to be there. */
+export const has = (wanted) => wanted.trim().split(/\s+/).every((name) => new RegExp(`^(?:- \`(?:\\.|\\w+::)?|## )${name}\\b`, "m").test(names));
+
+/** `text` without the parts for another Organza than this one. */
+export const forThisOne = (text) =>
+  text.replace(/^\{\{(with|without) ([^}]+)\}\}\n([\s\S]*?)^\{\{end\}\}\n?/gm, (_, word, wanted, part) => (has(wanted) === (word === "with") ? part : ""));
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const features = { menus: "checked_when on_select_rows", depth: "card_ring", letters: "reveal_text backdrop_blur" };
+  console.log(Object.keys(features).filter((feature) => has(features[feature])).join(","));
+}

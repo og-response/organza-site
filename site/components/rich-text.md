@@ -1,7 +1,7 @@
 ---
 title: Rich text
 group: Elements
-order: 21
+order: 79
 about: One paragraph with several styles and links in it.
 alt: A paragraph with bold, italic, coloured, underlined and highlighted words
 guide: rich-text

@@ -1,7 +1,7 @@
 ---
 title: Toast
-group: Widgets
-order: 9.3
+group: Over the page
+order: 46
 about: A short message that comes in the corner and goes by itself.
 alt: Two messages in the corner of a window, the second with the word Undo
 guide: widgets-and-themes

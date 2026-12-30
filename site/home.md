@@ -25,6 +25,24 @@ Organza drew each of their states, and this page shows the one that fits what yo
 
 {{widgets}}
 
+{{with card_ring reveal_text}}
+## And a few to be looked at
+
+One or two of these in an app, for what it is about. They rest when nobody uses them, and stand still for people who asked for less motion. Point at one, or press it.
+
+{{effects}}
+{{end}}
+
+{{with bg_shader}}
+## Backgrounds that move
+
+The GPU works out each pixel, and no frame is drawn while nobody can see it. Choose one of the twelve.
+
+{{backgrounds}}
+
+[How to use them](components/moving-backgrounds.html), with your own colours, speed and scale.
+{{end}}
+
 ## First on the screen
 
 The same nine scenes in Organza, in GPUI Fast and in Zed's GPUI, on Windows 11 with a discrete GPU, on 22 December 2026.

@@ -1,7 +1,7 @@
 ---
 title: Badge
-group: Widgets
-order: 11.6
+group: Showing data
+order: 57
 about: A few words or a number on a small pill.
 alt: Four pills: Draft in grey, Paid in green, Due today in amber and the number 3 in red
 guide: widgets-and-themes

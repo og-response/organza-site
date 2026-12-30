@@ -1,7 +1,7 @@
 ---
 title: Select
-group: Widgets
-order: 7
+group: Buttons and choices
+order: 9
 about: Picks one option from a list that opens under the field.
 alt: A select field with its menu open on Medium
 guide: widgets-and-themes

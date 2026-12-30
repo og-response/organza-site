@@ -1,7 +1,7 @@
 ---
 title: Color picker
-group: Widgets
-order: 7.03
+group: Text and values
+order: 22
 about: A field that opens a panel for a colour.
 alt: A colour field with its open panel, which has an area, two strips, a code and six ready colours
 guide: widgets-and-themes

@@ -1,7 +1,7 @@
 ---
 title: Segmented control
-group: Widgets
-order: 5.2
+group: Buttons and choices
+order: 8
 about: A few short choices side by side, with a pill on the chosen one.
 alt: Day, Week and Month side by side, with Week chosen
 guide: widgets-and-themes

@@ -1,7 +1,7 @@
 ---
 title: Tooltip
-group: Widgets
-order: 10
+group: Over the page
+order: 44
 about: A short text that shows while the pointer is over something.
 alt: A button named Copy link with a tooltip under it
 guide: widgets-and-themes

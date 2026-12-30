@@ -1,6 +1,6 @@
 ---
 title: Button
-group: Widgets
+group: Buttons and choices
 order: 1
 about: Runs something when it is pressed.
 alt: Three buttons: Cancel, Save in the accent colour, and Archive, which is off

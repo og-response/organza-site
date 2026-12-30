@@ -1,6 +1,7 @@
 #!/bin/sh
 # Draws the pictures of the site with Organza, on a Mac, and puts them in site/img,
 # and the frames of what reacts in site/loom, site/live and site/cells.
+# The films, and the pictures of what waits for a merge in Organza, come from .github/workflows/draw.yml.
 # Run it from the root of the repository, with Organza in the folder organza/.
 set -e
 out=pictures/target/site
@@ -15,5 +16,6 @@ done
 for file in "$out"/*.png; do
   case "$file" in */cloth-*) ;; *) cp "$file" site/img/ ;; esac
 done
+draw kit site/img
 draw live site/live site/img
 draw cells site/cells

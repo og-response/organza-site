@@ -1,7 +1,7 @@
 ---
 title: Meter
-group: Widgets
-order: 11.2
+group: Telling the state
+order: 61
 about: Where a value is in its range, and whether it is where it should be.
 alt: Two bars: a disk that is less than half full in green, and a battery at 12 percent in amber, each with a cut at its limit
 guide: widgets-and-themes

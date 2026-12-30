@@ -1,7 +1,7 @@
 ---
 title: Number field
-group: Widgets
-order: 2.1
+group: Text and values
+order: 16
 about: A field for a number, with two arrows that step it.
 alt: A number field with 2 in it and two arrows at its right
 guide: widgets-and-themes

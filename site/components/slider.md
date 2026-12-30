@@ -1,7 +1,7 @@
 ---
 title: Slider
-group: Widgets
-order: 6
+group: Buttons and choices
+order: 12
 about: Picks a value between 0 and 1.
 alt: A slider at two fifths
 guide: widgets-and-themes
