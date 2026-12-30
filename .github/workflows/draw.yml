@@ -1,0 +1,91 @@
+# Draws the pictures and the films of the site on a Mac, for its font, when their programs change on a branch. Nothing is
+# committed: the files are in the commit that `refs/drawn/<program>` names. Look at them, and copy them into site/:
+#   git fetch origin refs/drawn/kit && git restore --source FETCH_HEAD -- site
+name: draw
+
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["pictures/**", ".github/workflows/draw.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: draw-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  draw:
+    name: ${{ matrix.program }}
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # `organza` is the branch that has what the program draws. Once that is merged it is main.
+        include:
+          - { program: kit, organza: main }
+          - { program: menus, organza: orca/project-thread-nameph }
+          - { program: depth, organza: orca/project-thread-0eliuw }
+          - { program: letters, organza: orca/project-thread-68b2h7 }
+          - { program: backgrounds, organza: orca/project-thread-v1e4bk }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: og-response/organza
+          ref: ${{ matrix.organza }}
+          path: organza
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - run: brew install --quiet ffmpeg
+      - name: Draw
+        env:
+          PROGRAM: ${{ matrix.program }}
+        run: |
+          case "$PROGRAM" in
+            kit) cargo run --release --manifest-path pictures/Cargo.toml --bin kit -- drawn/site/img ;;
+            menus) cargo run --release --manifest-path pictures/Cargo.toml --features menus --bin menus -- drawn/site/img ;;
+            backgrounds) cargo run --release --manifest-path pictures/backgrounds/Cargo.toml -- drawn/site ;;
+            *) cargo run --release --manifest-path pictures/Cargo.toml --features "$PROGRAM" --bin "$PROGRAM" -- drawn/site ;;
+          esac
+          du -sh drawn
+      - uses: actions/upload-artifact@v5
+        with:
+          name: drawn-${{ matrix.program }}
+          path: drawn
+
+  keep:
+    name: keep
+    needs: draw
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # Nothing of the branch runs here, as this job may write.
+      - uses: actions/download-artifact@v5
+        with:
+          path: drawn
+      - name: Put each in a commit of its own
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          for folder in drawn/drawn-*; do
+            program=${folder#drawn/drawn-}
+            (
+              cd "$folder"
+              git init -q
+              git add .
+              git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                commit -q -m "What $program drew for $GITHUB_SHA"
+              git push -q --force "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY" "HEAD:refs/drawn/$program"
+            )
+          done
