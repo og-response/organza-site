@@ -1,0 +1,67 @@
+# Builds the site from this repository and the newest Organza, and puts it online:
+# https://og-response.github.io/organza-site/
+name: site
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Organza does not tell this repository when it changes, so it looks for itself.
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+# A site that is being put online is finished first. Of those that wait, only the newest goes on.
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      is-new: ${{ steps.look.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: og-response/organza
+          path: organza
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      # Stops at a link, a heading or a picture that does not exist, and then nothing goes online.
+      - run: node site/build.mjs
+      # The site says which commits it was built from. If they are the same, there is nothing to do.
+      - id: look
+        run: |
+          echo "$(git rev-parse HEAD) $(git -C organza rev-parse HEAD)" > site/dist/built-from.txt
+          online=$(curl -fsS "https://og-response.github.io/organza-site/built-from.txt?run=$GITHUB_RUN_ID" || true)
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$online" = "$(cat site/dist/built-from.txt)" ]; then is=no; else is=yes; fi
+          echo "is-new=$is" >> "$GITHUB_OUTPUT"
+      - if: steps.look.outputs.is-new == 'yes'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  # A job of its own: right after the upload GitHub may not find the site yet, and this one can be run again alone.
+  online:
+    name: online
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.is-new == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - id: online
+        uses: actions/deploy-pages@v5

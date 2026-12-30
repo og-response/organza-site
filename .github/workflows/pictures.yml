@@ -1,0 +1,35 @@
+# The code on the pages is the code that drew their pictures. This proves that it compiles with the newest Organza.
+name: pictures
+
+on:
+  push:
+    branches: [main]
+    paths: ["pictures/**", ".github/workflows/pictures.yml"]
+  pull_request:
+    paths: ["pictures/**", ".github/workflows/pictures.yml"]
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  compile:
+    name: compile
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: og-response/organza
+          path: organza
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --manifest-path pictures/Cargo.toml --all-targets -- -D warnings
+      - run: cargo test --manifest-path pictures/Cargo.toml
