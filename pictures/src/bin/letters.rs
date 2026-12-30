@@ -53,7 +53,7 @@ mod films {
         let card = |name: &str, about: &str| {
             let name = text(name).text_size(17.).font_weight(FONT_SEMIBOLD).text_color(theme.text);
             let about = text(about).text_size(14.).line_height(20.).text_color(theme.muted);
-            theme.spotlight_card(div().flex_col().gap(6.).child(name).child(about)).flex_1().min_w_0().h(118.)
+            theme.lit_card(div().flex_col().gap(6.).child(name).child(about)).flex_1().min_w_0().h(118.)
         };
         let cards = div()
             .w_full()
@@ -61,11 +61,11 @@ mod films {
             .gap(16.)
             .child(card("Light", "It follows the pointer over a card and its border."))
             .child(card("Ring", "It frames each button that the pointer comes to."));
-        let start = theme.magnetic(theme.primary_button("Get started").on_click(|_, _| println!("start")));
+        let start = theme.leaning(theme.primary_button("Get started").on_click(|_, _| println!("start")));
         let page =
             div().size_full().flex_col().items_start().justify_center().gap(26.).p(36.).child(cards).child(start);
         // These three draw over the page, and take no press from it.
-        theme.pointer_ring(theme.click_sparks(theme.pointer_trail(page)))
+        theme.pointer_ring(theme.press_burst(theme.pointer_trail(page)))
     }
     // end
 

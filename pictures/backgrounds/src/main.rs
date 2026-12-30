@@ -12,12 +12,12 @@ use organza_site_pictures::{COLORS, end, ffmpeg, give, open};
 #[allow(dead_code)]
 mod shown {
     use organza::{El, div, rgb, text};
-    use organza_shaders::{aurora, bloom};
+    use organza_shaders::{borealis, bloom};
 
     // sample: moving-backgrounds
     fn welcome(words: &str) -> El {
         let words = text(words).text_size(40.).text_color(rgb(0xffffff));
-        div().size_full().p(40.).bg_shader(aurora().speed(0.6)).child(words)
+        div().size_full().p(40.).bg_shader(borealis().speed(0.6)).child(words)
     }
 
     fn cover() -> El {
