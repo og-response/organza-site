@@ -51,7 +51,9 @@ function page(path) {
 const pages = new Map();
 /** What each page says, as Markdown for a program that reads it. It has the page's address with `.md` after it. */
 const twins = new Map();
-const base = (path) => "../".repeat(path.split("/").length - 1);
+/** The way from a page to the root of the site. GitHub shows 404.html at any address, so that page starts at the root. */
+const ROOT = new URL(ADDRESS).pathname;
+const base = (path) => (path === "404.html" ? ROOT : "../".repeat(path.split("/").length - 1));
 
 // ---- What each page has around it
 
@@ -733,7 +735,7 @@ put("404.html", {
   about: "This page does not exist.",
   body: "lost",
   dye: "first",
-  main: `<div class="swathe pelmet dye dye-first"><div class="opening"><h1>There is nothing behind this one</h1><p class="lead">The page may have moved. Look for it in the <a href="guide/index.html">guide</a>, among the <a href="components/index.html">components</a>, or in the <a href="news/index.html">news</a>.</p></div></div><div class="stage" data-cloth="shut"></div>`,
+  main: `<div class="swathe pelmet dye dye-first"><div class="opening"><h1>There is nothing behind this one</h1><p class="lead">The page may have moved. Look for it in the <a href="${ROOT}guide/index.html">guide</a>, among the <a href="${ROOT}components/index.html">components</a>, or in the <a href="${ROOT}news/index.html">news</a>.</p></div></div><div class="stage" data-cloth="shut"></div>`,
 });
 
 // ---- Write it all, and follow every link
@@ -812,7 +814,9 @@ for (const [path, html] of pages) {
   for (const [, to] of html.matchAll(/(?:href|src)="([^"]*)"/g)) {
     if (/^[a-z]+:/.test(to)) continue;
     const [target, hash] = to.split("#");
-    const file = target ? posix.normalize(posix.join(posix.dirname(path), target)) : path;
+    const isFromRoot = target.startsWith(ROOT);
+    if (target && path === "404.html" && !isFromRoot) broken.push(`${path}: ${to} does not start at the root`);
+    const file = isFromRoot ? target.slice(ROOT.length) : target ? posix.normalize(posix.join(posix.dirname(path), target)) : path;
     const there = pages.has(file) ? pages.get(file) : existsSync(join(out, file)) ? "" : null;
     if (there === null || (hash && !there.includes(`id="${hash}"`))) broken.push(`${path}: ${to}`);
   }
