@@ -14,6 +14,7 @@ letters = []
 cards = []
 motion = []
 assistant = []
+album = []
 data = []
 
 [[bin]]
@@ -39,6 +40,10 @@ required-features = ["motion"]
 [[bin]]
 name = "assistant"
 required-features = ["assistant"]
+
+[[bin]]
+name = "album"
+required-features = ["album"]
 
 [[bin]]
 name = "data"

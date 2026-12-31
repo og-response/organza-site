@@ -1,7 +1,7 @@
 ---
 title: Flow ribbons
 group: Data that lives
-order: 76.62
+order: 76.57
 about: How much goes from where to where, as ribbons that are as wide as the amount.
 alt: Ribbons that lead from Shop and Repairs to Mill, and from there to Yarn, Wages and Dyes
 guide: data-that-lives

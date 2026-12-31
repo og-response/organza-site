@@ -1,7 +1,7 @@
 ---
 title: Globe
 group: Data that lives
-order: 76.61
+order: 76.56
 about: A globe of dots on which light flies from place to place, for who is online or who has just ordered.
 alt: A globe whose land is made of dots, with golden light between Baku, Lyon and Osaka
 guide: data-that-lives

@@ -1,7 +1,7 @@
 ---
 title: Activity grid
 group: Data that lives
-order: 76.63
+order: 76.58
 about: The days of a year in small squares, the stronger the more was done on them.
 alt: The days of 2026 in weeks side by side, from pale to strong, with the metres of cloth on one of them
 guide: widgets-for-every-day
