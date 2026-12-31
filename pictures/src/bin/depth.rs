@@ -15,8 +15,8 @@ mod films {
     use std::path::Path;
     use std::time::Duration;
 
-    use organza::{El, FONT_SEMIBOLD, Image, ImageId, Point, Pose, Slot, Timing, Ui, div, img, point, rgb, size, text};
-    use organza_site_pictures::{film, go, open, press, stage, tones};
+    use organza::{El, FONT_SEMIBOLD, ImageId, Point, Pose, Slot, Timing, Ui, div, img, point, rgb, size, text};
+    use organza_site_pictures::{cloth, film, go, open, press, stage, tones};
     use organza_widgets::{Theme, Value};
 
     // sample: card-ring
@@ -108,35 +108,6 @@ mod films {
         ("Moss", 0x0f4034, 0xb7d96b, 5.1),
         ("Harbour", 0x0f3d5c, 0x8fe3e0, 6.6),
     ];
-
-    /// A cloth of two colours in folds, thread by thread.
-    fn cloth(warp: u32, weft: u32, seed: f32) -> Image {
-        const SIZE: (u32, u32) = (420, 520);
-        let parts = |color: u32| [16, 8, 0].map(|by| (color >> by & 0xff) as f32);
-        let (warp, weft) = (parts(warp), parts(weft));
-        let mut pixels = Vec::with_capacity((SIZE.0 * SIZE.1 * 4) as usize);
-        for y in 0..SIZE.1 {
-            for x in 0..SIZE.0 {
-                let (u, v) = (x as f32 / SIZE.0 as f32, y as f32 / SIZE.1 as f32);
-                let bend = (v * 2.3 + seed).sin() * 0.16 + (v * 5.1 + seed * 2.).sin() * 0.04;
-                let fold = ((u + bend) * TAU * (2.4 + 0.5 * seed.sin()) + v * 1.7 + seed * 3.).sin();
-                let ripple = ((u + bend) * 23. + v * 6. + seed).sin() * 0.3;
-                // One side of a fold shows the warp and the other the weft, and its ridge catches the light.
-                let turn = (0.5 + 0.5 * (fold + ripple)).clamp(0., 1.);
-                let light = 0.66 + 0.34 * turn + 0.2 * (1. - (turn - 0.8).abs() * 5.).max(0.).powi(2);
-                let thread = if (x / 2 + y / 2) % 2 == 0 { 1.035 } else { 0.965 };
-                // Darker at the foot, where the name stands.
-                let foot = 1. - 0.55 * ((v - 0.6) / 0.4).clamp(0., 1.);
-                let at = turn * turn * (3. - 2. * turn);
-                for i in 0..3 {
-                    let color = warp[i] + (weft[i] - warp[i]) * at;
-                    pixels.push((color * light * thread * foot).clamp(0., 255.) as u8);
-                }
-                pixels.push(255);
-            }
-        }
-        Image::new(SIZE.0, SIZE.1, pixels).expect("as many pixels as the size says")
-    }
 
     const SIZE: (f64, f64) = (560., 320.);
 

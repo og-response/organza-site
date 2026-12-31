@@ -1,11 +1,13 @@
 //! What the programs that draw the newer pictures and the films of the site share. They run on macOS and on Linux, and
 //! hand their pixels to `ffmpeg`, which has to be installed. The pictures on the site come from macOS, for its font.
 
+use std::cell::Cell;
+use std::f32::consts::TAU;
 use std::io::Write;
 use std::path::Path;
 use std::process::{Child, Command, Stdio};
 
-use organza::{App, Color, EditCommand, El, Event, Motion, Point, Ui, div, point, rgb};
+use organza::{App, Color, EditCommand, El, Event, Image, Motion, Point, Ui, div, point, rgb};
 use organza_desktop::{Headless, WindowOptions};
 use organza_widgets::Theme;
 
@@ -56,6 +58,35 @@ pub fn tones() -> [(&'static str, Theme); 2] {
 pub fn stage(ui: &mut Ui, el: El) {
     let page = div().size_full().flex_col().items_center().justify_center().child(el);
     ui.append(ui.root(), page);
+}
+
+/// A cloth of two colours in folds, thread by thread. `seed` says where the folds are.
+pub fn cloth(warp: u32, weft: u32, seed: f32) -> Image {
+    const SIZE: (u32, u32) = (420, 520);
+    let parts = |color: u32| [16, 8, 0].map(|by| (color >> by & 0xff) as f32);
+    let (warp, weft) = (parts(warp), parts(weft));
+    let mut pixels = Vec::with_capacity((SIZE.0 * SIZE.1 * 4) as usize);
+    for y in 0..SIZE.1 {
+        for x in 0..SIZE.0 {
+            let (u, v) = (x as f32 / SIZE.0 as f32, y as f32 / SIZE.1 as f32);
+            let bend = (v * 2.3 + seed).sin() * 0.16 + (v * 5.1 + seed * 2.).sin() * 0.04;
+            let fold = ((u + bend) * TAU * (2.4 + 0.5 * seed.sin()) + v * 1.7 + seed * 3.).sin();
+            let ripple = ((u + bend) * 23. + v * 6. + seed).sin() * 0.3;
+            // One side of a fold shows the warp and the other the weft, and its ridge catches the light.
+            let turn = (0.5 + 0.5 * (fold + ripple)).clamp(0., 1.);
+            let light = 0.66 + 0.34 * turn + 0.2 * (1. - (turn - 0.8).abs() * 5.).max(0.).powi(2);
+            let thread = if (x / 2 + y / 2) % 2 == 0 { 1.035 } else { 0.965 };
+            // Darker at the foot, where the name stands.
+            let foot = 1. - 0.55 * ((v - 0.6) / 0.4).clamp(0., 1.);
+            let at = turn * turn * (3. - 2. * turn);
+            for i in 0..3 {
+                let color = warp[i] + (weft[i] - warp[i]) * at;
+                pixels.push((color * light * thread * foot).clamp(0., 255.) as u8);
+            }
+            pixels.push(255);
+        }
+    }
+    Image::new(SIZE.0, SIZE.1, pixels).expect("as many pixels as the size says")
 }
 
 /// An app without a window whose page `build` makes, with two pixels to a point.
@@ -173,6 +204,7 @@ pub fn press(ui: &mut Ui, pos: Point, now: f32, down: f32, up: f32) {
 /// - `type WORDS`, `key KEYS` and `wheel DOWN SECONDS` are the keyboard and the wheel.
 /// - `set NUMBER` gives the number to `set`, for what the app itself changes, and `pour SECONDS` gives it all from 0 to 1.
 /// - `wait SECONDS` lets it be seen.
+/// - `still` writes the page as it is then to `DIR/img/NAME.png`, for a film whose first frame says little.
 pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str], mut set: impl FnMut(&mut Ui, f32)) {
     let outside = point(size.0 as f32 * 0.72, size.1 as f32 + 24.);
     let (mut at, mut from) = (outside, outside);
@@ -180,7 +212,8 @@ pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str
     let mut step: Option<(&str, &str)> = None;
     let mut gone = 0;
     let mut goal = outside;
-    record(app, dir, name, size, |ui, _| {
+    let still = Cell::new(false);
+    record(app, dir, name, size, &still, |ui, _| {
         loop {
             let (word, rest) = match step {
                 Some(step) => step,
@@ -247,6 +280,7 @@ pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str
                 }
                 "set" => set(ui, number(0)),
                 "pour" => set(ui, (gone + 1) as f32 / long as f32),
+                "still" => still.set(true),
                 "wheel" => {
                     // As a finger does it: quick at first, and then it runs out.
                     let left = |frame: u32| (1. - frame as f32 / long as f32).powi(3);
@@ -301,12 +335,13 @@ pub fn wanted(name: &str) -> bool {
     only.strip_prefix('^').map_or(name.contains(&only), |start| name.starts_with(start))
 }
 
-/// Writes a film for as long as `direct` says where the pointer is.
+/// Writes a film for as long as `direct` says where the pointer is, and a picture of the frame at which it sets `still`.
 fn record(
     mut app: Headless,
     dir: &Path,
     name: &str,
     size: (f64, f64),
+    still: &Cell<bool>,
     mut direct: impl FnMut(&mut Ui, u32) -> Option<Point>,
 ) {
     if !wanted(name) {
@@ -319,6 +354,9 @@ fn record(
         let Some(pointer) = direct(app.ui(), frame) else { break };
         app.frame();
         give(&mut child, &mut app, Some(pointer));
+        if still.take() {
+            save(&mut app, &dir.join("img"), name, size, Some(pointer));
+        }
     }
     end(child, &file);
 }
