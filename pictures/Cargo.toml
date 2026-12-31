@@ -13,6 +13,7 @@ depth = []
 letters = []
 cards = []
 motion = []
+assistant = []
 
 [[bin]]
 name = "menus"
@@ -33,6 +34,10 @@ required-features = ["cards"]
 [[bin]]
 name = "motion"
 required-features = ["motion"]
+
+[[bin]]
+name = "assistant"
+required-features = ["assistant"]
 
 [dependencies]
 organza = { path = "../organza/crates/organza" }

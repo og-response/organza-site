@@ -1,6 +1,6 @@
 # Draws the pictures and the films of the site on a Mac, for its font, when their programs change on a branch. Nothing is
 # committed: the files are in the commit that `refs/drawn/<program>` names. Look at them, and copy them into site/:
-#   git fetch origin refs/drawn/kit && git restore --source FETCH_HEAD -- site
+#   git fetch origin refs/drawn/kit && git checkout FETCH_HEAD -- site
 name: draw
 
 on:
@@ -33,6 +33,7 @@ jobs:
           - { program: site, organza: main }
           - { program: cards, organza: main }
           - { program: motion, organza: main }
+          - { program: assistant, organza: main }
           - { program: menus, organza: main }
           - { program: depth, organza: main }
           - { program: letters, organza: main }
