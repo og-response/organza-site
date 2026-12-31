@@ -4,10 +4,12 @@
 use std::cell::Cell;
 use std::f32::consts::TAU;
 use std::io::Write;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
-use organza::{App, Color, EditCommand, El, Event, Image, Motion, Point, Ui, div, point, rgb};
+use organza::{
+    App, Color, EditCommand, El, Event, FONT_SEMIBOLD, Image, Motion, NodeId, Point, Ui, div, point, rgb, text,
+};
 use organza_desktop::{Headless, WindowOptions};
 use organza_widgets::Theme;
 
@@ -202,6 +204,7 @@ pub fn press(ui: &mut Ui, pos: Point, now: f32, down: f32, up: f32) {
 ///   `to 120 40` to a point of the page. `to` alone leaves the page.
 /// - `click` with the same words also presses there. `down` and `up` are the halves of a press, for a drag.
 /// - `type WORDS`, `key KEYS` and `wheel DOWN SECONDS` are the keyboard and the wheel.
+/// - `carry NAMES` has the hand carry files with these names from another app, and `drop` lets go of them.
 /// - `set NUMBER` gives the number to `set`, for what the app itself changes, and `pour SECONDS` gives it all from 0 to 1.
 /// - `wait SECONDS` lets it be seen.
 /// - `still` writes the page as it is then to `DIR/img/NAME.png`, for a film whose first frame says little.
@@ -212,6 +215,8 @@ pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str
     let mut step: Option<(&str, &str)> = None;
     let mut gone = 0;
     let mut goal = outside;
+    let mut files: Vec<PathBuf> = Vec::new();
+    let mut sheet = None;
     let still = Cell::new(false);
     record(app, dir, name, size, &still, |ui, _| {
         loop {
@@ -245,11 +250,22 @@ pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str
                 at = point(from.x + (goal.x - from.x) * t, from.y + (goal.y - from.y) * t);
                 if t == 1. && goal == outside {
                     ui.dispatch(Event::MouseExit);
+                } else if let Some(sheet) = sheet {
+                    ui.files_over(at, &files);
+                    ui.set_paint(sheet, |p| p.transform.translate = at);
                 } else {
                     ui.dispatch(Event::MouseMove { pos: at });
                 }
             }
             match word {
+                "carry" => {
+                    files = rest.split(' ').map(PathBuf::from).collect();
+                    sheet = Some(carried(ui, files.len(), at));
+                }
+                "drop" => {
+                    sheet.take().into_iter().for_each(|sheet| ui.remove(sheet));
+                    ui.files_drop(at, std::mem::take(&mut files));
+                }
                 "click" if gone == frames(far) + 3 => {
                     ui.dispatch(Event::MouseDown { pos: at });
                 }
@@ -303,6 +319,27 @@ pub fn play(app: Headless, dir: &Path, name: &str, size: (f64, f64), act: &[&str
             }
         }
     });
+}
+
+/// The files that the hand carries, as a system shows them: a few sheets at the pointer, with their number.
+fn carried(ui: &mut Ui, count: usize, at: Point) -> NodeId {
+    let sheet = |i: usize| {
+        let by = i as f32 * 5.;
+        let sheet = div().absolute().left(12. + by).top(8. + by).w(34.).h(42.).rounded(5.);
+        sheet.bg(rgb(0xffffff)).border(1.).border_color(rgb(0xa9b4e4)).shadow(
+            Color::BLACK.opacity(0.14),
+            point(0., 3.),
+            10.,
+            -2.,
+        )
+    };
+    let badge = div().absolute().left(46.).top(48.).size(20.).rounded_full().bg(rgb(0x2743d6)).items_center();
+    let words = text(count.to_string()).text_size(12.).text_color(rgb(0xffffff)).font_weight(FONT_SEMIBOLD);
+    let badge = badge.justify_center().child(words);
+    let all = div().absolute().left(0.).top(0.).size(80.).ignore_pointer().children((0..count).map(sheet)).child(badge);
+    let all = ui.append(ui.root(), all).expect("the page is there");
+    ui.set_paint(all, |p| p.transform.translate = at);
+    all
 }
 
 /// Where the words of a step say: see `play`.
