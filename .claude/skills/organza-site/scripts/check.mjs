@@ -76,10 +76,12 @@ async function wake() {
     toy.scrollIntoView({ block: "center", behavior: "instant" });
     await new Promise((r) => setTimeout(r, 60));
   }
+  const still = () => toys.filter((toy) => !toy.querySelector("canvas"));
   if (toys.length) await new Promise((r) => setTimeout(r, 400));
+  // The files of a page full of films may take longer on a busy computer.
+  for (let i = 0; i < 18 && still().length; i++) await new Promise((r) => setTimeout(r, 200));
   scrollTo({ top: 0, behavior: "instant" });
-  const still = toys.filter((toy) => !toy.querySelector("canvas")).map((toy) => toy.dataset.live ?? toy.dataset.toy);
-  return still;
+  return still().map((toy) => toy.dataset.live ?? toy.dataset.toy);
 }
 
 /** A window of its own, with `send` for commands and the errors that its page wrote. */

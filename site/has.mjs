@@ -18,6 +18,6 @@ export const forThisOne = (text) =>
   text.replace(/^\{\{(with|without) ([^}]+)\}\}\n([\s\S]*?)^\{\{end\}\}\n?/gm, (_, word, wanted, part) => (has(wanted) === (word === "with") ? part : ""));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const features = { menus: "checked_when on_select_rows", depth: "card_ring", letters: "reveal_text backdrop_blur" };
+  const features = { menus: "checked_when on_select_rows", depth: "card_ring", letters: "reveal_text backdrop_blur", cards: "soft_card route_map" };
   console.log(Object.keys(features).filter((feature) => has(features[feature])).join(","));
 }

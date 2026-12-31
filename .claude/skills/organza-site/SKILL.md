@@ -15,7 +15,7 @@ The bar is a visitor who sends the link to a friend. Clean and correct is where 
 2. **Organza drew it.** Whatever looks like an app or a widget is real pixels from Organza, rendered with `Headless` by a program in `pictures/src/bin`. The page may choose which real frame to show, never imitate one in HTML. Something that only explains is drawn in thread, and does not pretend to be a widget.
 3. **Thread is the only ornament.** A running stitch in gold marks where you are and what is in focus. A woven bar shows an amount, and blue and gold is for the best number, also when it is not that of Organza. A hung cloth opens a page. No gradients as decoration, no glow, no soft grey shadows, no rows of equal cards, no labels in capitals above headings, no arrows after links.
 4. **Words and cloth never share a place.** Text stands in its own row or column of the grid, so it cannot run into a picture at any width. Never put text over a picture with absolute positions.
-5. **Rest is free.** Organza draws no frame when nothing changes, and neither does this site. A toy stops its frame loop when it is at rest or out of view. Nothing moves by itself for longer than two seconds.
+5. **Rest is free.** Organza draws no frame when nothing changes, and neither does this site. A toy stops its frame loop when it is at rest or out of view. Nothing moves by itself for longer than two seconds, but for the films of the components.
 
 ## Colour
 
@@ -54,7 +54,7 @@ A grid of 12 columns inside `--edge`. On the first page a part is a *bolt*: its 
 
 Follow the `ui-motion` skill. `site/motion.js` is its helper (`Motion.createSpring`): use it for whatever a hand moves. Every toy works by keyboard with real `button` and `input` elements, by touch without stopping the page from scrolling, and stands still but still works with `prefers-reduced-motion`.
 
-Besides the toys, only thread moves by itself, once, when a visitor comes to it: the seam of a swathe is sewn from edge to edge, the name in the footer is stitched round, and the cloth of a news post is woven. `site/site.js` puts `came` on such a thing, and the end of `site/style.css` says how it moves. Nothing fades or slides in.
+Besides the toys and the films, only thread moves by itself, once, when a visitor comes to it: the seam of a swathe is sewn from edge to edge, the name in the footer is stitched round, and the cloth of a news post is woven. `site/site.js` puts `came` on such a thing, and the end of `site/style.css` says how it moves. Nothing fades or slides in.
 
 ## Words
 
@@ -68,7 +68,7 @@ Each page is also read by programs. `twin()` in `site/build.mjs` writes it as Ma
 - It draws nothing before it is near the view (`IntersectionObserver`), handles a change of size, and handles both tones.
 - Pictures are PNG at two pixels per point, light and dark, on the `--sheet` colour, and only the tone in use is loaded. Frames that differ in a few places are kept as those places only, in WebP without a loss: `site/webp.mjs` makes them and compares every pixel.
 
-- What moves by itself in Organza is a film of its frames (`film: yes` on the page of a component, `site/film.js`): a still picture first, played while the mouse rests on it or after a press. A film has a frame at rest that shows what it is about.
+- A component is shown in use, by a film of its frames in `site/films` over its still picture (`site/film.js`). It plays once when it comes into view in the list, and again and again on the page of the component, where a button stops it. With `prefers-reduced-motion` it waits for a press. Where the widget is live, the film goes away for good as soon as the pointer is on it. What happens in the film is a few lines in `pictures/src/acts.rs`: show what the component is for, in four to six seconds, and leave the page at the end. A component that only stands still has no film.
 - What Organza has only on a branch waits: `needs: NAME` on a page, or `{{with NAME}}` around the words. Look at such a page before the merge with an `organza/` that points to that branch.
 
 ## Check

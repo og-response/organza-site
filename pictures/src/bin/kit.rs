@@ -1,11 +1,12 @@
 //! The pictures of the widgets for forms, for the ways through an app and for data, drawn without a window:
-//! `cargo run --release --manifest-path pictures/Cargo.toml --bin kit -- DIR`. As in `site.rs`, each picture is written
+//! `cargo run --release --manifest-path pictures/Cargo.toml --bin kit -- DIR`, or `DIR films` for a film of each. As in `site.rs`, each picture is written
 //! light and dark, and the code between `// sample: NAME` and `// end` is what the site shows beside it.
 
 fn main() {
     let dir = std::path::PathBuf::from(std::env::args().nth(1).expect("usage: kit DIR"));
+    let films = std::env::args().nth(2).is_some_and(|what| what == "films");
     std::fs::create_dir_all(&dir).expect("make the folder");
-    pictures::write_all(&dir);
+    pictures::write_all(&dir, films);
 }
 
 mod pictures {
@@ -15,22 +16,28 @@ mod pictures {
         Color, El, Event, FONT_SEMIBOLD, Icon, Key, Menu, MenuItem, NodeId, Point, Slot, Ui, div, icons, point, rgb,
         text,
     };
-    use organza_site_pictures::{open, save, stage, tones};
+    use organza_site_pictures::{act, open, play, save, stage, tones};
     use organza_widgets::{
         Chat, ChatMessage, Confirm, DiffOptions, DockLayout, DockOptions, DockPanel, Series, Setting, SettingsOptions,
-        SettingsPage, ShortcutOptions, SidebarItem, Theme, Time, TimeOptions, Tone,
+        SettingsPage, ShortcutOptions, SidebarItem, Theme, Time, TimeOptions, Tone, Value,
     };
 
     // sample: field
     fn sign_up(theme: &Theme) -> El {
         let name = theme.text_field("Ada Lovelace").w_full();
-        let mail = theme.text_field("ada@").w_full();
+        let advice = |mail: &str| mail.ends_with('@').then(|| "Write the part after the @".to_string());
+        let wrong = Value::new(advice("ada@"));
+        let told = wrong.clone();
+        let mail = theme.text_field("ada@").w_full().on_change(move |ui, field| {
+            let error = advice(ui.input_text(field).unwrap_or_default());
+            told.set(ui, error);
+        });
         div()
             .w(300.)
             .flex_col()
             .gap(16.)
             .child(theme.field("Name", name).hint("As in your passport"))
-            .child(theme.field("Email", mail).error(Some("Write the part after the @")))
+            .child(theme.field("Email", mail).error(&wrong))
     }
     // end
 
@@ -352,15 +359,16 @@ mod pictures {
         ui.dispatch(Event::MouseUp { pos });
     }
 
-    pub fn write_all(dir: &Path) {
+    pub fn write_all(dir: &Path, films: bool) {
         for (tone, theme) in tones() {
             let t = &theme;
-            // What `make` returns stands in the middle. `act` gets the node, and then so many frames go by.
+            let friend = std::cell::RefCell::new(None::<Chat>);
+            // What `make` returns stands in the middle. `first` gets the node, and then so many frames go by.
             let write = |name: &str,
                          size: (f64, f64),
                          is_high: bool,
                          make: &dyn Fn(&mut Ui) -> El,
-                         act: &dyn Fn(&mut Ui, NodeId),
+                         first: &dyn Fn(&mut Ui, NodeId),
                          frames: u32| {
                 let slot = Slot::default();
                 let mut app = open(size, t.background, |ui| {
@@ -373,7 +381,16 @@ mod pictures {
                     }
                     Box::new(())
                 });
-                act(app.ui(), slot.get().expect("it is on the page"));
+                if films {
+                    let Some(steps) = act(name) else { return };
+                    // What the app itself does while the hand rests.
+                    let answers = |ui: &mut Ui, _: f32| {
+                        let answer = ChatMessage::by("Grace Hopper", "41 grams a square metre.").time("10:35");
+                        friend.borrow().as_ref().expect("the chat is on the page").push(ui, answer);
+                    };
+                    return play(app, dir, &format!("{name}-{tone}"), size, steps, answers);
+                }
+                first(app.ui(), slot.get().expect("it is on the page"));
                 (0..frames).for_each(|_| app.frame());
                 save(&mut app, dir, &format!("{name}-{tone}"), size, None);
             };
@@ -425,7 +442,12 @@ mod pictures {
             write("chart", (520., 300.), false, &|_| sold(t), &august, 30);
             write("pie-chart", (460., 220.), false, &|_| disk(t), &still, 1);
             write("diff", (560., 230.), false, &|_| framed(t, (510., 180.), review(t)), &still, 1);
-            write("chat", (460., 380.), false, &|_| framed(t, (400., 330.), talk(t).1), &still, 2);
+            let talk = |_: &mut Ui| {
+                let (chat, page) = talk(t);
+                *friend.borrow_mut() = Some(chat);
+                framed(t, (400., 330.), page)
+            };
+            write("chat", (460., 380.), false, &talk, &still, 2);
         }
     }
 }
