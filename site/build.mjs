@@ -34,7 +34,7 @@ const project = (path) => readFileSync(join(organza, path), "utf8");
 const SKILL = "skills/organza/";
 
 /** The code between `// sample: NAME` and `// end` of the programs that draw the pictures. */
-const programs = [...["site", "kit", "menus", "depth", "letters", "cards", "motion", "assistant", "album", "data", "boards"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
+const programs = [...["site", "kit", "menus", "depth", "letters", "cards", "motion", "assistant", "album", "data", "boards", "everyday"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
 const samples = new Map(
   [...programs.map(read).join("\n").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
     ([, name, code]) => [name, code.replace(/^ {4}/gm, "").trimEnd()],
@@ -449,6 +449,7 @@ const QUILTS = {
   "Data that lives": [["globe"], ["flow-ribbons"], ["activity-grid"]],
   "Photos, news and a tour": [["photo-wall"], ["notice-pile"], ["tour"]],
   "Boards to work on": [["board"], ["node-graph"], ["day-plan"]],
+  "For every day": [["sortable", "timeline", "range-slider"], ["date-range", "dark-switch"], ["file-drop", "file-row"]],
   Elements: [
     ["text", "icons", "virtual-list", "theme"],
     ["grid", "image", "virtual-grid", "gradient-text", "depth"],

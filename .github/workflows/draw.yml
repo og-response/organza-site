@@ -37,6 +37,7 @@ jobs:
           - { program: album, organza: main }
           - { program: data, organza: main }
           - { program: boards, organza: main }
+          - { program: everyday, organza: main }
           - { program: menus, organza: main }
           - { program: depth, organza: main }
           - { program: letters, organza: main }
