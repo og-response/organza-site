@@ -16,6 +16,7 @@ motion = []
 assistant = []
 album = []
 data = []
+boards = []
 
 [[bin]]
 name = "menus"
@@ -48,6 +49,10 @@ required-features = ["album"]
 [[bin]]
 name = "data"
 required-features = ["data"]
+
+[[bin]]
+name = "boards"
+required-features = ["boards"]
 
 [dependencies]
 organza = { path = "../organza/crates/organza" }
