@@ -34,6 +34,7 @@ jobs:
           - { program: cards, organza: main }
           - { program: motion, organza: main }
           - { program: assistant, organza: main }
+          - { program: album, organza: main }
           - { program: menus, organza: main }
           - { program: depth, organza: main }
           - { program: letters, organza: main }
@@ -66,10 +67,11 @@ jobs:
             *) cargo run --release --manifest-path pictures/Cargo.toml --features "$PROGRAM" --bin "$PROGRAM" -- drawn/site ;;
           esac
           du -sh drawn
+          mkdir out && mv drawn "out/$PROGRAM"
       - uses: actions/upload-artifact@v5
         with:
           name: drawn-${{ matrix.program }}
-          path: drawn
+          path: out
 
   keep:
     name: keep
@@ -83,12 +85,14 @@ jobs:
       - uses: actions/download-artifact@v5
         with:
           path: drawn
+          # Else a program that draws alone has no folder of its own.
+          merge-multiple: true
       - name: Put each in a commit of its own
         env:
           TOKEN: ${{ github.token }}
         run: |
-          for folder in drawn/drawn-*; do
-            program=${folder#drawn/drawn-}
+          for folder in drawn/*; do
+            program=${folder#drawn/}
             (
               cd "$folder"
               git init -q
