@@ -18,6 +18,7 @@ album = []
 data = []
 boards = []
 everyday = []
+header = []
 
 [[bin]]
 name = "menus"
@@ -58,6 +59,10 @@ required-features = ["boards"]
 [[bin]]
 name = "everyday"
 required-features = ["everyday"]
+
+[[bin]]
+name = "header"
+required-features = ["header"]
 
 [dependencies]
 organza = { path = "../organza/crates/organza" }

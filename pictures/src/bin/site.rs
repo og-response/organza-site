@@ -1037,7 +1037,9 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                 let slot = Slot::default();
                 let el = make(t).slot(&slot);
                 let find = slot.clone();
-                write_after(
+                // A tooltip comes once the pointer has rested for 0.4 seconds.
+                let frames = if name == "tooltip" { 40 } else { 1 };
+                write_moving(
                     dir,
                     &named(name),
                     size,
@@ -1081,6 +1083,7 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                         }
                         _ => {}
                     },
+                    frames,
                 );
             }
             let mut session = Command::new("/bin/sh");
@@ -1139,7 +1142,17 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                     ui.key(&key("down"));
                 },
             );
-            write_after(dir, &named("dialog"), (440., 280.), clear, |_| Box::new(()), |ui| ask_to_delete(ui, t));
+            write_after(
+                dir,
+                &named("dialog"),
+                (440., 280.),
+                clear,
+                |_| Box::new(()),
+                |ui| {
+                    ui.set_reduced_motion(true);
+                    ask_to_delete(ui, t);
+                },
+            );
             write_after(
                 dir,
                 &named("drawer"),
@@ -1160,7 +1173,7 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                 stage(ui, row);
                 Box::new(())
             });
-            write_after(
+            write_moving(
                 dir,
                 &named("icon-button"),
                 (400., 150.),
@@ -1173,6 +1186,8 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                 |ui| {
                     ui.dispatch(Event::MouseMove { pos: point(180., 75.) });
                 },
+                // Its name comes once the pointer has rested for 0.4 seconds.
+                40,
             );
             let picture = dir.join(format!("cloth-{tone}.png"));
             write(dir, &named("image"), (400., 180.), clear, |ui| {
