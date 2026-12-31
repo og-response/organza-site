@@ -29,7 +29,7 @@ jobs:
       matrix:
         # `organza` is the branch that has what the program draws. Once that is merged it is main.
         include:
-          - { program: data, organza: 990ad319ec301bd763b4700436d43d8af92ff5be }
+          - { program: data, organza: d4f6c0bfbf76a69d9035f4dc366c4fa16993a671 }
     steps:
       - uses: actions/checkout@v5
         with:
