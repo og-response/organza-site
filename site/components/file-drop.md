@@ -1,5 +1,5 @@
 ---
-title: Place for files
+title: File drop
 group: For every day
 order: 76.95
 about: A place to drop files on, or to press and choose them.

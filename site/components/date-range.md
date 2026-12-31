@@ -1,5 +1,5 @@
 ---
-title: Range of days
+title: Date range
 group: For every day
 order: 76.93
 about: A field that opens a calendar for all days from one to another.

@@ -1,5 +1,5 @@
 ---
-title: Row of a file
+title: File row
 group: For every day
 order: 76.96
 about: How it goes with a file: a bar while it is sent, then a check mark, or what went wrong.
@@ -11,4 +11,4 @@ needs: file_row
 - Keep it in a `Value` and set it as the file goes: only this row is drawn again.
 - A file that has failed gets a button to try again. All have one that takes them away. Your function is told which was pressed.
 - `FileRowOptions` has the words, for an app in another language.
-- Files come to it from a [place for files](file-drop.html).
+- They come to it from a [file drop](file-drop.html).
