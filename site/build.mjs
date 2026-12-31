@@ -19,7 +19,7 @@ const dist = join(here, "dist");
 const out = join(here, `dist-${process.pid}`);
 process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const GITHUB = "https://github.com/og-response/organza";
-const ADDRESS = "https://og-response.github.io/organza-site/";
+const ADDRESS = "https://organza.ostinos.com/";
 const read = (path) => readFileSync(join(repo, path), "utf8");
 /** Organza: a clone of its repository, or a link to one. */
 const organza = join(repo, "organza");

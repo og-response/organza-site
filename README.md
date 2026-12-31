@@ -1,6 +1,6 @@
 # The Organza site
 
-The website of [Organza](https://github.com/og-response/organza), a native GPU UI framework for Rust: **https://og-response.github.io/organza-site/**
+The website of [Organza](https://github.com/og-response/organza), a native GPU UI framework for Rust: **https://organza.ostinos.com/**
 
 The guide, the changelog, the comparisons and the numbers are read from Organza itself, so it has to lie in the folder `organza`:
 

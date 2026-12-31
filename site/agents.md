@@ -16,7 +16,7 @@ curl -L https://github.com/og-response/organza/archive/main.tar.gz | tar xz --st
 Codex reads the same files from `.agents/skills/organza`. For any other agent, put one line into the `AGENTS.md` of your project:
 
 ```text
-The windows of this app are made with Organza. Before you write any, read https://og-response.github.io/organza-site/skill/SKILL.md
+The windows of this app are made with Organza. Before you write any, read https://organza.ostinos.com/skill/SKILL.md
 ```
 
 ## What is in it

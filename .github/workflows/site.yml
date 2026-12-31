@@ -1,5 +1,5 @@
 # Builds the site from this repository and the newest Organza, and puts it online:
-# https://og-response.github.io/organza-site/
+# https://organza.ostinos.com/
 name: site
 
 on:
@@ -41,7 +41,7 @@ jobs:
       - id: look
         run: |
           echo "$(git rev-parse HEAD) $(git -C organza rev-parse HEAD)" > site/dist/built-from.txt
-          online=$(curl -fsS "https://og-response.github.io/organza-site/built-from.txt?run=$GITHUB_RUN_ID" || true)
+          online=$(curl -fsS "https://organza.ostinos.com/built-from.txt?run=$GITHUB_RUN_ID" || true)
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$online" = "$(cat site/dist/built-from.txt)" ]; then is=no; else is=yes; fi
           echo "is-new=$is" >> "$GITHUB_OUTPUT"
       - if: steps.look.outputs.is-new == 'yes'
