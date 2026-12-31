@@ -21,12 +21,15 @@ const widths = option("--widths", "360,390,768,1024,1180,1280,1440,1920").split(
 const tones = option("--tones", "light,dark").split(",");
 const shots = option("--shots");
 const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
-const pages = args.length ? args : walk(dist).filter((f) => f.endsWith(".html")).map((f) => relative(dist, f));
+/** An address that does not exist, in a folder. There GitHub shows 404.html, which has to find its style from anywhere. */
+const LOST = "guide/no-such-page.html";
+const pages = args.length ? args : [...walk(dist).filter((f) => f.endsWith(".html")).map((f) => relative(dist, f)), LOST];
 if (shots) mkdirSync(shots, { recursive: true });
 
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".webm": "video/webm", ".xml": "application/xml", ".md": "text/markdown", ".txt": "text/plain" };
 const server = createServer((ask, answer) => {
-  const file = join(dist, decodeURIComponent(new URL(ask.url, "http://x").pathname));
+  const path = decodeURIComponent(new URL(ask.url, "http://x").pathname);
+  const file = join(dist, path === `/${LOST}` ? "404.html" : path);
   if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) return answer.writeHead(404).end();
   answer.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
 });
