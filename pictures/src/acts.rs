@@ -694,6 +694,45 @@ pub fn act(name: &str) -> Option<&'static [&'static str]> {
         "confetti" => {
             &["wait 0.2", "click Cut the last thread @ 0.9 0.85", "wait 0.45", "still", "wait 2.2", "to", "wait 0.4"]
         }
+        // An assistant
+        "voice-bead" => &[
+            "wait 0.4", "set 11", "wait 0.3", "pour 2", "still", "set 12", "wait 1.8", "set 13", "pour 2.4", "set 10",
+            "wait 0.9",
+        ],
+        "prompt-box" => &[
+            "click Attach a pattern",
+            "wait 0.5",
+            "click Ask the loom",
+            "type How much thread for 40 m?",
+            "wait 0.4",
+            "click Send",
+            "to",
+            "wait 1.4",
+            "still",
+            "wait 1.6",
+            "click Stop",
+            "to",
+            "wait 0.6",
+        ],
+        "thinking-steps" => &[
+            "wait 0.4",
+            "set 1",
+            "wait 0.9",
+            "set 2",
+            "wait 0.7",
+            "set 3",
+            "wait 0.9",
+            "set 4",
+            "wait 0.8",
+            "still",
+            "wait 0.3",
+            "set 5",
+            "wait 1",
+            "click Thought about your cloth",
+            "wait 1",
+            "to",
+            "wait 0.4",
+        ],
         _ => return None,
     })
 }
