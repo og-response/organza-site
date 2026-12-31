@@ -34,7 +34,7 @@ const project = (path) => readFileSync(join(organza, path), "utf8");
 const SKILL = "skills/organza/";
 
 /** The code between `// sample: NAME` and `// end` of the programs that draw the pictures. */
-const programs = [...["site", "kit", "menus", "depth", "letters", "cards"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
+const programs = [...["site", "kit", "menus", "depth", "letters", "cards", "motion"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
 const samples = new Map(
   [...programs.map(read).join("\n").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
     ([, name, code]) => [name, code.replace(/^ {4}/gm, "").trimEnd()],
@@ -439,6 +439,11 @@ const QUILTS = {
     ["tilt-card", "morph-code", "raised-button", "card-pile"],
     ["moving-text", "card-flow", "loading-screen", "lens-text"],
     ["moving-backgrounds", "card-ring", "pointer-effects", "flip-card"],
+  ],
+  "Motion with a reason": [
+    ["launch-bar", "wheel-picker", "hold-button"],
+    ["opening-card", "work-button", "confetti"],
+    ["island", "before-after", "endless-row", "busy-card"],
   ],
   Elements: [
     ["text", "icons", "virtual-list", "theme"],

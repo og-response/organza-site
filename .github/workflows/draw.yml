@@ -32,6 +32,7 @@ jobs:
           - { program: kit, organza: main }
           - { program: site, organza: main }
           - { program: cards, organza: main }
+          - { program: motion, organza: main }
           - { program: menus, organza: main }
           - { program: depth, organza: main }
           - { program: letters, organza: main }
