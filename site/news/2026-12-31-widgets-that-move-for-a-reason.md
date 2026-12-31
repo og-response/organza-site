@@ -10,6 +10,6 @@ There are ten new widgets in which something moves. It moves to say where a page
 - **For the hand:** a [line between two pictures](../components/before-after.html), a [drum to turn](../components/wheel-picker.html), and a [button to hold](../components/hold-button.html) for what cannot be taken back.
 - **And** a [row without an end](../components/endless-row.html), and [confetti](../components/confetti.html) for when something long is done.
 
-All of them work by keyboard, and with reduced motion everything is at its new place at once.
+What you press, drag or turn works by keyboard too. With reduced motion everything is at its new place at once, and there is no confetti.
 
 At rest they ask for no frame, but for three: the button and the card while their work goes on, and the row for as long as it is in view. So have one such row on a page at most.

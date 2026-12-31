@@ -3,7 +3,7 @@ title: Button to hold
 group: Motion with a reason
 order: 76.07
 about: A button that has to be held, for what cannot be taken back.
-alt: A card with the words Old patterns, 212 files, and a button Hold to delete that is two thirds full of red
+alt: A card with the words Old patterns, 212 files, and a button Hold to delete that is half full of red
 guide: widgets-that-move-for-a-reason
 needs: hold_button
 ---
