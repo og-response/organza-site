@@ -1,7 +1,7 @@
 ---
 title: Kanban board
 group: Boards to work on
-order: 76.61
+order: 76.81
 about: Cards in columns, which people carry from one to another.
 alt: Three columns with cards. One card is lifted over the column On the loom, and a light box shows where it will lie
 guide: widgets-for-every-day

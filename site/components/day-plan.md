@@ -1,7 +1,7 @@
 ---
 title: Plan by days
 group: Boards to work on
-order: 76.63
+order: 76.83
 about: Tasks as bars over the days they take, which people move and make longer.
 alt: A plan of two weeks with three bars. The first one is pulled longer, and those after it have moved along
 guide: nodes-with-links-and-a-plan-by-days

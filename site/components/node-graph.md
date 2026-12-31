@@ -1,7 +1,7 @@
 ---
 title: Node graph
 group: Boards to work on
-order: 76.62
+order: 76.82
 about: Nodes with links between them, for a flow of steps that people build.
 alt: Five nodes on a ground of dots. A line is being drawn from the node Loom to the node Sail
 guide: nodes-with-links-and-a-plan-by-days
