@@ -6,7 +6,6 @@ about: A title that comes in letter by letter, a state that is found out, an ans
 alt: The words Good morning, Ada, a line that is changing to The loom is ready, and an answer whose last words are still out of focus
 guide: texts-that-move
 needs: reveal_text
-film: yes
 ---
 - `reveal_text` comes in as `Reveal` says: `Rise`, `Focus`, `Pop` or `Gather`.
 - `stream_text` is for the answer of a language model. Set the whole text so far, and words that come in a lump are spread out.

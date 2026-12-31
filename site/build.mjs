@@ -346,10 +346,13 @@ const all = readdirSync(join(here, "components")).map((file) => file.slice(0, -3
 const kinds = [...new Set(components.map((c) => c.group))];
 const componentLinks = kinds.map((kind) => [kind, components.filter((c) => c.group === kind).map((c) => [c.path, c.title])]);
 
-/** What a component looks like: a picture, which live.js brings to life, or one that film.js can play. */
+/** What a component looks like: a picture, and a film of its use for film.js, if there is one. live.js then leaves some to the hand. */
 const still = (root, c, tag = "span") => {
-  if (c.toy) return `<${tag} class="shot" data-film="${root}films/backgrounds/borealis"><img src="${root}img/backgrounds/borealis.jpg" width="640" height="360" alt="${escape(c.alt)}" loading="lazy"></${tag}>`;
-  return `<${tag} class="shot" ${c.film ? `data-film="${root}films/${c.id}" data-tones` : `data-live="${c.id}"`}>${picture(root, c.id, c.alt)}</${tag}>`;
+  const plays = `data-plays="${tag === "span" ? "once" : "on"}"`;
+  if (c.toy) return `<${tag} class="shot" data-film="${root}films/backgrounds/borealis" ${plays}><img src="${root}img/backgrounds/borealis.jpg" width="640" height="360" alt="${escape(c.alt)}" loading="lazy"></${tag}>`;
+  const live = existsSync(join(here, "live", `${c.id}.json`)) ? ` data-live="${c.id}"` : "";
+  const film = existsSync(join(here, "films", `${c.id}-light.webm`)) ? ` data-film="${root}films/${c.id}" data-tones ${plays}` : "";
+  return `<${tag} class="shot"${live}${film}>${picture(root, c.id, c.alt)}</${tag}>`;
 };
 
 const BACKGROUNDS = ["satin", "borealis", "bloom", "pond", "skylight", "drift", "mercury", "terrain", "strings", "dune", "lagoon", "mosaic"];
@@ -358,7 +361,7 @@ const backgrounds = (root) => {
   const first = "borealis";
   const title = (name) => name[0].toUpperCase() + name.slice(1);
   const choices = BACKGROUNDS.map((name) => `<label><input type="radio" name="background" value="${name}"${name === first ? " checked" : ""}><img src="${root}img/backgrounds/${name}-small.jpg" width="120" height="68" alt="" loading="lazy"><span>${title(name)}</span></label>`);
-  return `<div data-toy="backgrounds" data-from="${root}"><span class="shot"><img src="${root}img/backgrounds/${first}.jpg" width="1280" height="720" alt="The background ${title(first)}" loading="lazy"></span><fieldset><legend>Background</legend>${choices.join("")}</fieldset></div>`;
+  return `<div data-toy="backgrounds" data-from="${root}"><span class="shot" data-plays="on"><img src="${root}img/backgrounds/${first}.jpg" width="1280" height="720" alt="The background ${title(first)}" loading="lazy"></span><fieldset><legend>Background</legend>${choices.join("")}</fieldset></div>`;
 };
 /** `{{sample:NAME}}` is code from the programs, and `{{picture:NAME|what is on it}}` a picture that they drew. */
 const PART = /\{\{(sample|picture):([^}|]+)(?:\|([^}]*))?\}\}/g;

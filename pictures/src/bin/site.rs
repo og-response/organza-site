@@ -3,16 +3,21 @@
 //! written twice, light and dark. The code between `// sample: NAME` and
 //! `// end` is what the website shows beside the picture of that name, so the
 //! code on the site is code that compiles.
+//!
+//! `DIR films` writes a film of each that does something, on any system.
 
-#[cfg(target_os = "macos")]
+#![cfg_attr(not(target_os = "macos"), allow(dead_code, unused_imports))]
+
 fn main() {
-    pictures::write_all(&std::path::PathBuf::from(std::env::args().nth(1).expect("usage: site DIR")));
+    let dir = std::path::PathBuf::from(std::env::args().nth(1).expect("usage: site DIR"));
+    if std::env::args().nth(2).is_some_and(|what| what == "films") {
+        pictures::films(&dir);
+    } else {
+        #[cfg(target_os = "macos")]
+        pictures::write_all(&dir);
+    }
 }
 
-#[cfg(not(target_os = "macos"))]
-fn main() {}
-
-#[cfg(target_os = "macos")]
 mod pictures {
     use std::cell::RefCell;
     use std::f32::consts::TAU;
@@ -26,9 +31,11 @@ mod pictures {
         Icon, Image, ImageId, Key, Menu, MenuItem, NodeId, Point, Role, Slot, Track, Ui, View, VirtualGrid,
         VirtualList, canvas, div, icon, icons, img, point, rgb, rgba, rich_text, span, text,
     };
+    #[cfg(target_os = "macos")]
     use organza_macos::{Headless, WindowOptions, load_image};
     use organza_markdown::{MarkdownStyle, MarkdownView};
     use organza_shell::queue;
+    use organza_site_pictures::{act, open, play, wanted};
     use organza_terminal::Terminal;
     use organza_widgets::{
         CalendarOptions, ColorOptions, Column, Date, DrawerSide, Table, Theme, Tone, Tree, TreeItem, Value,
@@ -227,10 +234,9 @@ mod pictures {
     // end
 
     // sample: progress
-    fn copying(theme: &Theme) -> El {
-        let done = Value::new(0.4);
-        let bar = theme.progress(&done).w(240.).access_label("Copying");
+    fn copying(theme: &Theme, done: &Value<f32>) -> El {
         // As the work goes on: `done.set(ui, 0.5)`.
+        let bar = theme.progress(done).w(240.).access_label("Copying");
         let looking = text("Looking for new mail").text_size(theme.text_size).text_color(theme.muted);
         let busy = div().flex_row().items_center().gap(10.).child(theme.spinner()).child(looking);
         div().flex_col().gap(24.).child(bar).child(busy)
@@ -852,10 +858,12 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
         Image::new(side as u32, side as u32, pixels).expect("it is within the picture")
     }
 
+    #[cfg(target_os = "macos")]
     fn write(dir: &Path, name: &str, size: (f64, f64), clear: Color, build: impl FnOnce(&mut Ui) -> Box<dyn App>) {
         write_after(dir, name, size, clear, build, |_| {});
     }
 
+    #[cfg(target_os = "macos")]
     /// Writes `DIR/NAME.png` after two frames, with `act` between them.
     fn write_after(
         dir: &Path,
@@ -868,6 +876,7 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
         write_moving(dir, name, size, clear, build, act, 1);
     }
 
+    #[cfg(target_os = "macos")]
     /// Writes `DIR/NAME.png` as it is `frames` frames after `act`, at 60 a second.
     fn write_moving(
         dir: &Path,
@@ -886,6 +895,131 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
         app.save(&dir.join(format!("{name}.png"))).expect("write the PNG");
     }
 
+    type Make = fn(&Theme) -> El;
+    /// What stands in the middle of its picture: the name, the size and the element.
+    const PLAIN: [(&str, (f64, f64), Make); 39] = [
+        ("theme", (400., 200.), palette),
+        ("button", (400., 140.), buttons),
+        ("text-field", (400., 180.), name_field),
+        ("text-area", (400., 180.), note),
+        ("checkbox", (400., 150.), notices),
+        ("switch", (400., 120.), wifi),
+        ("slider", (400., 120.), volume),
+        ("tooltip", (400., 160.), copy_link),
+        ("scroll-area", (400., 200.), threads),
+        ("text", (400., 260.), samples),
+        ("rich-text", (400., 180.), paragraph),
+        ("canvas", (400., 200.), chart),
+        ("effects", (520., 200.), |_| cards()),
+        ("grid", (440., 260.), dashboard),
+        ("select", (400., 230.), sizes),
+        ("tabs", (400., 190.), settings),
+        ("segmented", (400., 120.), span_of_time),
+        ("radio-group", (400., 170.), reminders),
+        ("progress", (400., 150.), |t| copying(t, &Value::new(0.4))),
+        ("meter", (400., 170.), space),
+        ("skeleton", (400., 170.), loading),
+        ("callout", (440., 300.), notes),
+        ("empty-state", (440., 230.), no_notes),
+        ("card", (400., 210.), delivery),
+        ("divider", (400., 150.), folder),
+        ("badge", (400., 110.), states),
+        ("key-cap", (400., 170.), shortcuts),
+        ("accordion", (400., 230.), questions),
+        ("popover", (400., 190.), filter),
+        ("toast", (440., 220.), delete_button),
+        ("number-field", (400., 120.), copies),
+        ("combobox", (400., 230.), country),
+        ("date-picker", (400., 400.), departure),
+        ("calendar", (400., 320.), month),
+        ("color-picker", (400., 410.), ribbon),
+        ("code-editor", (520., 340.), source),
+        ("table", (460., 260.), |t| {
+            let table = files(t);
+            table.el().w(420.).h(210.)
+        }),
+        ("tree", (400., 260.), |t| project(t).el().w(260.).h(220.).bg(t.surface).rounded(t.radius)),
+        ("split-pane", (440., 200.), |t| {
+            let frame = div().w(400.).h(150.).bg(t.surface).border(1.).border_color(t.border).rounded(t.radius);
+            frame.overflow_hidden().child(mail(t))
+        }),
+    ];
+
+    /// Those that open something under them, so that they stand near the top.
+    const HIGH: [&str; 6] = ["select", "popover", "toast", "combobox", "date-picker", "color-picker"];
+
+    /// A film of each that does something: `DIR/films/NAME-light.webm` and `-dark`.
+    pub fn films(dir: &Path) {
+        type Build<'a> = Box<dyn FnOnce(&mut Ui) -> Box<dyn App> + 'a>;
+        for (tone, theme) in [("light", light()), ("dark", dark())] {
+            let t = &theme;
+            let film = |name: &str, size: (f64, f64), build: Build, set: &mut dyn FnMut(&mut Ui, f32)| {
+                let file = format!("{name}-{tone}");
+                if let Some(steps) = act(name)
+                    && wanted(&file)
+                {
+                    play(open(size, t.background, build), dir, &file, size, steps, set);
+                }
+            };
+            let middle = |make: Box<dyn FnOnce(&mut Ui) -> El>| -> Build {
+                Box::new(move |ui| {
+                    let el = make(ui);
+                    stage(ui, el);
+                    Box::new(())
+                })
+            };
+            let done = Value::new(0.4);
+            for (name, size, make) in PLAIN {
+                let el = if name == "progress" { copying(t, &done) } else { make(t) };
+                let build: Build = Box::new(move |ui| {
+                    if HIGH.contains(&name) {
+                        ui.append(ui.root(), div().size_full().pt(28.).flex_col().items_center().child(el));
+                    } else {
+                        stage(ui, el);
+                    }
+                    Box::new(())
+                });
+                film(name, size, build, &mut |ui, share| done.set(ui, share));
+            }
+            let tools = t.clone();
+            film("icon-button", (400., 150.), middle(Box::new(move |ui| note_tools(ui, &tools))), &mut |_, _| {});
+            let total = Value::new(1284.25);
+            let sold = sales(t, &total);
+            let set = &mut |ui: &mut Ui, sum: f32| total.set(ui, sum as f64);
+            film("rolling-number", (400., 180.), middle(Box::new(|_| sold)), set);
+            let empty = || -> Build { Box::new(|_| Box::new(())) };
+            film("command-palette", (560., 290.), empty(), &mut |ui, _| open_commands(ui, t));
+            film("menu", (400., 220.), empty(), &mut |ui, _| open_note_menu(ui, t, point(100., 34.)));
+            let asks = t.clone();
+            let ask = t.button("Delete the file").on_click(move |ui, _| ask_to_delete(ui, &asks));
+            film("dialog", (440., 280.), middle(Box::new(|_| ask)), &mut |_, _| {});
+            let opens = t.clone();
+            let places = t.button("Places").on_click(move |ui, _| open_places(ui, &opens));
+            film("drawer", (520., 260.), middle(Box::new(|_| places)), &mut |_, _| {});
+            let view = Rc::new(RefCell::new(None));
+            let kept = view.clone();
+            let build: Build = Box::new(move |ui| {
+                *kept.borrow_mut() = Some(answer(ui, t));
+                Box::new(())
+            });
+            film("markdown", (520., 400.), build, &mut |ui, share| {
+                let end = ANSWER.floor_char_boundary((ANSWER.len() as f32 * share) as usize);
+                view.borrow_mut().as_mut().expect("the page has it").set(ui, &ANSWER[..end]);
+            });
+            let own = theme.clone();
+            film("virtual-list", (400., 240.), Box::new(|ui| Box::new(Inbox::new(ui, own))), &mut |_, _| {});
+            let own = theme.clone();
+            film("virtual-grid", (420., 240.), Box::new(|ui| Box::new(Shelf::new(ui, own))), &mut |_, _| {});
+            let own = theme.clone();
+            let build: Build = Box::new(|ui| {
+                counter(ui, own);
+                Box::new(())
+            });
+            film("counter", (320., 200.), build, &mut |_, _| {});
+        }
+    }
+
+    #[cfg(target_os = "macos")]
     pub fn write_all(dir: &Path) {
         std::fs::create_dir_all(dir).expect("make the folder");
         for (tone, theme, page, gold, blue) in [
@@ -899,55 +1033,7 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                 ui.append(ui.root(), cloth(gold, blue));
                 Box::new(())
             });
-            type Make = fn(&Theme) -> El;
-            let plain: [(&str, (f64, f64), Make); 39] = [
-                ("theme", (400., 200.), palette),
-                ("button", (400., 140.), buttons),
-                ("text-field", (400., 180.), name_field),
-                ("text-area", (400., 180.), note),
-                ("checkbox", (400., 150.), notices),
-                ("switch", (400., 120.), wifi),
-                ("slider", (400., 120.), volume),
-                ("tooltip", (400., 160.), copy_link),
-                ("scroll-area", (400., 200.), threads),
-                ("text", (400., 260.), samples),
-                ("rich-text", (400., 180.), paragraph),
-                ("canvas", (400., 200.), chart),
-                ("effects", (520., 200.), |_| cards()),
-                ("grid", (440., 260.), dashboard),
-                ("select", (400., 230.), sizes),
-                ("tabs", (400., 190.), settings),
-                ("segmented", (400., 120.), span_of_time),
-                ("radio-group", (400., 170.), reminders),
-                ("progress", (400., 150.), copying),
-                ("meter", (400., 170.), space),
-                ("skeleton", (400., 170.), loading),
-                ("callout", (440., 300.), notes),
-                ("empty-state", (440., 230.), no_notes),
-                ("card", (400., 210.), delivery),
-                ("divider", (400., 150.), folder),
-                ("badge", (400., 110.), states),
-                ("key-cap", (400., 170.), shortcuts),
-                ("accordion", (400., 230.), questions),
-                ("popover", (400., 190.), filter),
-                ("toast", (440., 220.), delete_button),
-                ("number-field", (400., 120.), copies),
-                ("combobox", (400., 230.), country),
-                ("date-picker", (400., 400.), departure),
-                ("calendar", (400., 320.), month),
-                ("color-picker", (400., 410.), ribbon),
-                ("code-editor", (520., 340.), source),
-                ("table", (460., 260.), |t| {
-                    let table = files(t);
-                    table.el().w(420.).h(210.)
-                }),
-                ("tree", (400., 260.), |t| project(t).el().w(260.).h(220.).bg(t.surface).rounded(t.radius)),
-                ("split-pane", (440., 200.), |t| {
-                    let frame = div().w(400.).h(150.).bg(t.surface).border(1.).border_color(t.border).rounded(t.radius);
-                    frame.overflow_hidden().child(mail(t))
-                }),
-            ];
-            for (name, size, make) in plain {
+            for (name, size, make) in PLAIN {
                 let slot = Slot::default();
                 let el = make(t).slot(&slot);
                 let find = slot.clone();
@@ -957,8 +1043,7 @@ test result: \033[32mok\033[m. 3 passed; 0 failed
                     size,
                     clear,
                     |ui| {
-                        if ["select", "popover", "toast", "combobox", "date-picker", "color-picker"].contains(&name) {
-                            // Near the top, so that what it opens fits under it.
+                        if HIGH.contains(&name) {
                             ui.append(ui.root(), div().size_full().pt(28.).flex_col().items_center().child(el));
                         } else {
                             stage(ui, el);

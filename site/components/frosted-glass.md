@@ -6,7 +6,6 @@ about: Blur what the page draws behind an element.
 alt: A list of coloured rows that scrolls under a header, where the colours are blurred
 guide: frosted-glass
 needs: backdrop_blur
-film: yes
 ---
 - It works as `backdrop-filter: blur()` of CSS, on every system and in a browser.
 - Put the element after what lies under it, and give it a fill that lets some of that through.
