@@ -31,11 +31,11 @@ jobs:
         include:
           - { program: kit, organza: main }
           - { program: site, organza: main }
-          - { program: cards, organza: orca/project-thread-sbq28p }
-          - { program: menus, organza: orca/project-thread-nameph }
-          - { program: depth, organza: orca/project-thread-0eliuw }
+          - { program: cards, organza: main }
+          - { program: menus, organza: main }
+          - { program: depth, organza: main }
           - { program: letters, organza: main }
-          - { program: backgrounds, organza: orca/project-thread-v1e4bk }
+          - { program: backgrounds, organza: main }
     steps:
       - uses: actions/checkout@v5
         with:
