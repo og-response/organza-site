@@ -11,6 +11,7 @@ publish = false
 menus = []
 depth = []
 letters = []
+cards = []
 
 [[bin]]
 name = "menus"
@@ -23,6 +24,10 @@ required-features = ["depth"]
 [[bin]]
 name = "letters"
 required-features = ["letters"]
+
+[[bin]]
+name = "cards"
+required-features = ["cards"]
 
 [dependencies]
 organza = { path = "../organza/crates/organza" }
