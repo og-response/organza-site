@@ -200,7 +200,8 @@
       box.append(this.canvas, this.stage);
       this.box = box;
       this.widget = KINDS[this.id](this, this.data);
-      if (getComputedStyle(this.host).position === "static") this.host.style.position = "relative";
+      // Also where a class says so now: film.js takes its class away when it leaves.
+      if (/static|relative/.test(getComputedStyle(this.host).position)) this.host.style.position = "relative";
       if (this.link) {
         box.style.pointerEvents = "none";
         this.host.addEventListener("pointermove", (e) => e.pointerType !== "touch" && this.widget.above?.(this.at(e)));
@@ -904,7 +905,7 @@
     const fields = data.parts.map((spec) => {
       const part = new Part(live, spec);
       const props = { type: "text", value: spec.words, autocomplete: "off", spellcheck: false, maxLength: 200 };
-      const input = live.control("input", spec.name, spec.box, props, { autocapitalize: "off", autocorrect: "off" });
+      const input = live.control("input", spec.name, high(spec.box), props, { autocapitalize: "off", autocorrect: "off" });
       const field = { part, input, words: spec.words, from: 0, to: 0, caret: 0, scroll: 0, since: 0, timer: 0 };
       const hint = spec.words ? "" : data.placeholder;
       const lit = () => part.lit;
