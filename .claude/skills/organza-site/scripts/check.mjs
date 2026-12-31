@@ -24,7 +24,7 @@ const walk = (dir) => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).is
 const pages = args.length ? args : walk(dist).filter((f) => f.endsWith(".html")).map((f) => relative(dist, f));
 if (shots) mkdirSync(shots, { recursive: true });
 
-const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".xml": "application/xml", ".md": "text/markdown", ".txt": "text/plain" };
+const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".webm": "video/webm", ".xml": "application/xml", ".md": "text/markdown", ".txt": "text/plain" };
 const server = createServer((ask, answer) => {
   const file = join(dist, decodeURIComponent(new URL(ask.url, "http://x").pathname));
   if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) return answer.writeHead(404).end();

@@ -1,7 +1,7 @@
 ---
 title: Split pane
-group: Widgets
-order: 7.5
+group: Pages and places
+order: 27
 about: Two parts with a line between them to drag.
 alt: A sidebar with Inbox and a page beside it, with a line between them
 guide: widgets-and-themes

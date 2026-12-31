@@ -6,8 +6,27 @@ edition = "2024"
 license = "Apache-2.0"
 publish = false
 
+# What a program needs Organza to have. `node site/has.mjs` says which of them the one in organza/ has.
+[features]
+menus = []
+depth = []
+letters = []
+
+[[bin]]
+name = "menus"
+required-features = ["menus"]
+
+[[bin]]
+name = "depth"
+required-features = ["depth"]
+
+[[bin]]
+name = "letters"
+required-features = ["letters"]
+
 [dependencies]
 organza = { path = "../organza/crates/organza" }
+organza-desktop = { path = "../organza/crates/organza-desktop" }
 organza-macos = { path = "../organza/crates/organza-macos" }
 organza-markdown = { path = "../organza/crates/organza-markdown" }
 organza-shell = { path = "../organza/crates/organza-shell" }

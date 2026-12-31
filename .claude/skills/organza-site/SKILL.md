@@ -68,6 +68,9 @@ Each page is also read by programs. `twin()` in `site/build.mjs` writes it as Ma
 - It draws nothing before it is near the view (`IntersectionObserver`), handles a change of size, and handles both tones.
 - Pictures are PNG at two pixels per point, light and dark, on the `--sheet` colour, and only the tone in use is loaded. Frames that differ in a few places are kept as those places only, in WebP without a loss: `site/webp.mjs` makes them and compares every pixel.
 
+- What moves by itself in Organza is a film of its frames (`film: yes` on the page of a component, `site/film.js`): a still picture first, played while the mouse rests on it or after a press. A film has a frame at rest that shows what it is about.
+- What Organza has only on a branch waits: `needs: NAME` on a page, or `{{with NAME}}` around the words. Look at such a page before the merge with an `organza/` that points to that branch.
+
 ## Check
 
 ```sh

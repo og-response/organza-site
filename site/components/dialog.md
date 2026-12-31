@@ -1,7 +1,7 @@
 ---
 title: Dialog
-group: Widgets
-order: 9
+group: Over the page
+order: 40
 fills: yes
 about: A panel in the middle of the window that waits for an answer.
 alt: A dialog that asks Delete this file, with Cancel and Delete buttons

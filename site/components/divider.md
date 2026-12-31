@@ -1,7 +1,7 @@
 ---
 title: Divider
-group: Widgets
-order: 7.7
+group: Pages and places
+order: 30
 about: A line between two things.
 alt: The word Harbour over a line, and under it 24 files, 3 folders and 48 MB with lines between them
 guide: widgets-and-themes

@@ -1,7 +1,7 @@
 ---
 title: Switch
-group: Widgets
-order: 5
+group: Buttons and choices
+order: 6
 about: Turns a setting on or off at once.
 alt: A row named Wi-Fi with a switch that is on
 guide: widgets-and-themes

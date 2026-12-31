@@ -1,7 +1,7 @@
 ---
 title: Skeleton
-group: Widgets
-order: 11.3
+group: Telling the state
+order: 62
 about: A plain shape in the place of what is still loading.
 alt: A grey circle and four grey bars beside it, in the shape of a message
 guide: widgets-and-themes

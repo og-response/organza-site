@@ -1,7 +1,7 @@
 ---
 title: Theme
-group: Widgets
-order: 12
+group: Elements
+order: 77
 about: The colours, corner radius and text size that the widgets share.
 alt: Buttons, a switch and a text field in the colours of this site
 guide: widgets-and-themes

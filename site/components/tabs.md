@@ -1,7 +1,7 @@
 ---
 title: Tabs
-group: Widgets
-order: 7.1
+group: Pages and places
+order: 25
 about: Titles in a row, of which one shows its page.
 alt: Three tabs, General, Keys and About, with the first one open
 guide: widgets-and-themes

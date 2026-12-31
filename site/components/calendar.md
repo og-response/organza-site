@@ -1,7 +1,7 @@
 ---
 title: Calendar
-group: Widgets
-order: 7.03
+group: Text and values
+order: 20
 about: A month of days to choose from.
 alt: The calendar of December 2026 with the 18th chosen and a ring around the 29th
 guide: widgets-and-themes

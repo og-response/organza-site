@@ -1,7 +1,7 @@
 ---
 title: Radio group
-group: Widgets
-order: 5.1
+group: Buttons and choices
+order: 7
 about: A column of choices, of which one is chosen.
 alt: Three choices, Every day, Every week and Never, with the second chosen
 guide: widgets-and-themes

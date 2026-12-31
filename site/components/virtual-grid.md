@@ -1,7 +1,7 @@
 ---
 title: Virtual grid
 group: Elements
-order: 29
+order: 90
 about: Cells of one size that are filled again as they scroll.
 alt: The first cells of a grid of 100,000 swatches
 guide: grids-and-long-lists-of-equal-rows

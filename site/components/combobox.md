@@ -1,7 +1,7 @@
 ---
 title: Combobox
-group: Widgets
-order: 7.01
+group: Buttons and choices
+order: 10
 about: Finds one of many options as the user types.
 alt: A field with Denmark in it over a list of countries, where Denmark has a check mark
 guide: widgets-and-themes

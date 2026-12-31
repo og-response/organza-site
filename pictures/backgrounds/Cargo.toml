@@ -1,0 +1,17 @@
+# The films of the moving backgrounds. A package of its own, as the one above it has to build with an Organza that
+# has no crate organza-shaders yet.
+[package]
+name = "organza-site-backgrounds"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+organza = { path = "../../organza/crates/organza" }
+organza-shaders = { path = "../../organza/crates/organza-shaders" }
+organza-site-pictures = { path = ".." }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"

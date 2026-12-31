@@ -1,7 +1,7 @@
 ---
 title: Key cap
-group: Widgets
-order: 8.2
+group: Showing data
+order: 58
 about: A shortcut, drawn as the key to press.
 alt: Three commands with their keys at the right: New note, Find in all notes, and Move the note with two arrows
 guide: widgets-and-themes

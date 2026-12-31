@@ -1,7 +1,7 @@
 ---
 title: Shadows, gradients and transforms
 group: Elements
-order: 26
+order: 85
 about: Paint that any element can have.
 alt: Three cards: one with a shadow, one with a gradient, and one turned and glowing
 guide: state-paints-and-transitions

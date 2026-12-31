@@ -1,5 +1,5 @@
 /organza
 /site/dist*
-/pictures/target
-/pictures/Cargo.lock
+/pictures/**/target
+/pictures/**/Cargo.lock
 .DS_Store

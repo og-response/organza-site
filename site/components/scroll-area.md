@@ -1,7 +1,7 @@
 ---
 title: Scroll area
-group: Widgets
-order: 11
+group: Pages and places
+order: 28
 about: A column that scrolls, with a thumb you can drag.
 alt: A list of threads with a scroll thumb at its right edge
 guide: widgets-and-themes

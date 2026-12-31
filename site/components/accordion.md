@@ -1,7 +1,7 @@
 ---
 title: Accordion
-group: Widgets
-order: 7.2
+group: Pages and places
+order: 26
 about: Sections that open and close under their titles.
 alt: Three questions, of which the second is open and shows its answer
 guide: widgets-and-themes

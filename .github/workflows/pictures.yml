@@ -4,9 +4,9 @@ name: pictures
 on:
   push:
     branches: [main]
-    paths: ["pictures/**", ".github/workflows/pictures.yml"]
+    paths: ["pictures/**", "site/has.mjs", ".github/workflows/pictures.yml"]
   pull_request:
-    paths: ["pictures/**", ".github/workflows/pictures.yml"]
+    paths: ["pictures/**", "site/has.mjs", ".github/workflows/pictures.yml"]
   schedule:
     - cron: "41 4 * * *"
   workflow_dispatch:
@@ -31,5 +31,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
-      - run: cargo clippy --manifest-path pictures/Cargo.toml --all-targets -- -D warnings
+      # The programs for what this Organza does not have yet are left out.
+      - run: cargo clippy --manifest-path pictures/Cargo.toml --all-targets --features "$(node site/has.mjs)" -- -D warnings
+      - if: hashFiles('organza/crates/organza-shaders/Cargo.toml') != ''
+        run: cargo clippy --manifest-path pictures/backgrounds/Cargo.toml -- -D warnings
       - run: cargo test --manifest-path pictures/Cargo.toml

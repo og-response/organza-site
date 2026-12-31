@@ -1,7 +1,7 @@
 ---
 title: Date picker
-group: Widgets
-order: 7.02
+group: Text and values
+order: 19
 about: A field that opens a calendar.
 alt: A date field with 14 January 2027 over its open calendar
 guide: widgets-and-themes

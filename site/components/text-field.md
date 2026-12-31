@@ -1,7 +1,7 @@
 ---
 title: Text field
-group: Widgets
-order: 2
+group: Text and values
+order: 14
 about: One line of text that the user edits.
 alt: Two text fields, one empty with the placeholder Name, one with the text Ada Lovelace
 guide: input-and-focus

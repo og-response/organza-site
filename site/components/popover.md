@@ -1,7 +1,7 @@
 ---
 title: Popover
-group: Widgets
-order: 9.1
+group: Over the page
+order: 42
 about: A small panel beside the button that opened it.
 alt: A button named Filter with a panel under it that holds two checkboxes
 guide: widgets-and-themes

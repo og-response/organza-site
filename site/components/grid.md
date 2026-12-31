@@ -1,7 +1,7 @@
 ---
 title: Grid and flex layout
 group: Elements
-order: 27
+order: 88
 about: Places elements in rows and columns, with the rules of CSS.
 alt: A page laid out in a grid: menu, totals, sales, stock and orders
 guide: grid

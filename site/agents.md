@@ -35,6 +35,19 @@ Organza can draw an app into a picture with no window and no display. So an agen
 
 {{made}}
 
+{{with organza-devtools}}
+## An agent that uses your app
+
+With the crate `organza-devtools` an agent starts the app, reads its page, clicks, types and takes pictures, as a user would. So it can go through what it built. The server speaks the Model Context Protocol:
+
+```sh
+cargo install --git https://github.com/og-response/organza organza-devtools
+claude mcp add organza -- organza-mcp
+```
+
+The same crate has an inspector for you: F12 opens the tree of the page, with the place, the style and the paint of each node. A release build has none of this. [The guide](guide/tools-for-a-running-app.html) has all of the tools.
+
+{{end}}
 ## Did it help?
 
 {{tests}}

@@ -1,7 +1,7 @@
 ---
 title: Virtual list
 group: Elements
-order: 28
+order: 89
 fills: yes
 about: A long list that builds only the rows in view.
 alt: The first rows of a list of 100,000 messages

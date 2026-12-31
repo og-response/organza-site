@@ -1,7 +1,7 @@
 ---
 title: Progress bar and spinner
-group: Widgets
-order: 11.1
+group: Telling the state
+order: 60
 about: How far something has come, or only that it goes on.
 alt: A bar that is less than half full, and a spinner beside the words Looking for new mail
 guide: widgets-and-themes

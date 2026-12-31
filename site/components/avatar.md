@@ -1,7 +1,7 @@
 ---
 title: Avatar
-group: Widgets
-order: 11.5
+group: Showing data
+order: 56
 about: A round picture of someone, or the first letters of the name.
 alt: Three circles: the letters AL, a picture of blue and gold cloth, and the letters AT in a larger one
 guide: widgets-and-themes
