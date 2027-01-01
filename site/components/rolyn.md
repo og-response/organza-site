@@ -10,5 +10,6 @@ needs: gloss_tile quiet_tile
 - `Rolyn::Sapphire.light()` and `.dark()` give a [theme](theme.html), as `Theme::light()` does, so every widget works in it. Nothing changes for an app that does not ask for it.
 - The colours are Sapphire, Lagoon, Meadow, Heather, Saffron and Graphite. `Rolyn::ALL` and `name()` fill a select in the settings.
 - The main button is in the colour of the words, black by day and white by night. The accent is for what is chosen and for what is measured.
-- `control_radius`, `main_button` and `has_borders` of `Theme` make the shape. Set them in a theme of your own.
+- `control_radius`, `main_button`, `has_borders` and `control_fill` of `Theme` make the shape. Set them in a theme of your own.
+- The larger widgets change their shape too: see [a whole window](rolyn-window.html) in this look.
 - It comes from a finance app of that name, and is written anew for Organza.

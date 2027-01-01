@@ -995,6 +995,22 @@ pub fn act(name: &str) -> Option<&'static [&'static str]> {
             "to",
             "wait 0.5",
         ],
+        "rolyn-window" => &[
+            "wait 0.4",
+            "click Games",
+            "wait 0.6",
+            "click Transport",
+            "wait 0.6",
+            "click November",
+            "wait 0.6",
+            "to Speak",
+            "wait 0.5",
+            "click December",
+            "wait 0.3",
+            "click Food",
+            "to",
+            "wait 0.5",
+        ],
         "pace-bar" => {
             &["wait 0.4", "click Pay €150", "wait 1", "click Pay €150", "wait 1.4", "click Pay €150", "to", "wait 0.9"]
         }

@@ -11,4 +11,8 @@ With it came the parts that the app is made of. They work in every theme:
 - A [line](../components/forecast-line.html) that goes on in dots for what is to come.
 - [Glossy tiles](../components/gloss-tile.html) for categories, a [light](../components/ambient-light.html) at the top of a page, and a [bar that floats](../components/floating-bar.html) over its foot.
 
-The shape of the look is three new fields of `Theme`, so a theme of your own can have round controls or cards without a border too.
+{{with on_page}}
+The larger widgets have a shape of their own in it: see [a whole window](../components/rolyn-window.html) with a sidebar, tabs, tools and a table. [Oryn](https://github.com/og-response/Oryn), the file manager made with Organza, has it as a theme.
+
+{{end}}
+The shape of the look is a few new fields of `Theme`, so a theme of your own can have round controls or cards without a border too.

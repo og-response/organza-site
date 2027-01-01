@@ -435,6 +435,7 @@ const QUILTS = {
     ["soft-card", "sparkline", "level", "avatar-group", "pick-bars", "pulse-line"],
   ],
   "The look of Rolyn": [
+    ["rolyn-window"],
     ["rolyn", "gloss-tile"],
     ["pace-ring", "pace-bar"],
     ["ambient-light", "forecast-line", "floating-bar"],

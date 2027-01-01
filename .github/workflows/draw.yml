@@ -29,21 +29,6 @@ jobs:
       matrix:
         # `organza` is the branch that has what the program draws. Once that is merged it is main.
         include:
-          - { program: kit, organza: main }
-          - { program: site, organza: main }
-          - { program: stills, organza: main }
-          - { program: cards, organza: main }
-          - { program: motion, organza: main }
-          - { program: assistant, organza: main }
-          - { program: album, organza: main }
-          - { program: data, organza: main }
-          - { program: boards, organza: main }
-          - { program: everyday, organza: main }
-          - { program: header, organza: main }
-          - { program: menus, organza: main }
-          - { program: depth, organza: main }
-          - { program: letters, organza: main }
-          - { program: backgrounds, organza: main }
           - { program: rolyn, organza: main }
     steps:
       - uses: actions/checkout@v5
