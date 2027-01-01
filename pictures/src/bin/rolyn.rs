@@ -128,7 +128,7 @@ mod films {
         let line = Value::new(plain.clone());
         // Twelve days are known, and the rest is a guess.
         let shown = theme.forecast_line(&line, 12).access_label("Money left, until payday");
-        let choice = theme.segmented(&["As usual", "With a trip"], 0, move |ui, k| {
+        let choice = theme.clone().on_page().segmented(&["As usual", "With a trip"], 0, move |ui, k| {
             line.set(ui, [&plain, &trip][k].clone());
         });
         let days = div().flex_row().justify_between().text_color(theme.muted).text_size(13.);
@@ -167,7 +167,8 @@ mod films {
         let page = View::new(0, move |chosen: &usize, view| {
             let (_, sign, color) = kinds[*chosen];
             let names = kinds.map(|(name, ..)| name);
-            let choice = theme.segmented(&names, *chosen, view.on_value(|chosen: &mut usize, i| *chosen = i));
+            let choice = theme.clone().on_page();
+            let choice = choice.segmented(&names, *chosen, view.on_value(|chosen: &mut usize, i| *chosen = i));
             let number = text(spent[*chosen]).text_size(40.).font_weight(700).text_color(theme.text);
             let words = div().relative().flex_col().items_center().gap(14.).p(24.).child(div().pb(10.).child(choice));
             let words = words.child(theme.gloss_tile(sign, color, 52.)).child(number);

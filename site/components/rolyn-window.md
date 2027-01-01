@@ -1,5 +1,5 @@
 ---
-title: A window in this look
+title: A window like Rolyn
 group: The look of Rolyn
 order: 59.912
 about: The sidebar, tabs, tools and a table in the look of Rolyn, as a whole window.
