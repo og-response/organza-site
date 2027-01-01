@@ -435,9 +435,9 @@ const QUILTS = {
     ["soft-card", "sparkline", "level", "avatar-group", "pick-bars", "pulse-line"],
   ],
   "The look of Rolyn": [
-    ["rolyn-window", "rolyn", "gloss-tile"],
+    ["rolyn", "forecast-line", "gloss-tile"],
     ["pace-ring", "floating-bar"],
-    ["ambient-light", "forecast-line", "pace-bar"],
+    ["rolyn-window", "ambient-light", "pace-bar"],
   ],
   "Telling the state": [["progress", "skeleton"], ["meter"], ["callout", "empty-state"]],
   Effects: [
