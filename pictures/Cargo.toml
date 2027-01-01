@@ -19,6 +19,7 @@ data = []
 boards = []
 everyday = []
 header = []
+rolyn = []
 
 [[bin]]
 name = "menus"
@@ -63,6 +64,10 @@ required-features = ["everyday"]
 [[bin]]
 name = "header"
 required-features = ["header"]
+
+[[bin]]
+name = "rolyn"
+required-features = ["rolyn"]
 
 [dependencies]
 organza = { path = "../organza/crates/organza" }

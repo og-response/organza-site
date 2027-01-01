@@ -18,6 +18,6 @@ export const forThisOne = (text) =>
   text.replace(/^\{\{(with|without) ([^}]+)\}\}\n([\s\S]*?)^\{\{end\}\}\n?/gm, (_, word, wanted, part) => (has(wanted) === (word === "with") ? part : ""));
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const features = { menus: "checked_when on_select_rows", depth: "card_ring", letters: "reveal_text backdrop_blur", cards: "soft_card route_map", motion: "launch_bar endless_row confetti", assistant: "voice_bead prompt_box thinking_steps", album: "notice_pile picture_grid open_tour", data: "globe flow_ribbons activity_grid", boards: "node_graph day_plan", everyday: "sortable range_slider file_drop", header: "window_bar tab_strip tool_row search_field" };
+  const features = { menus: "checked_when on_select_rows", depth: "card_ring", letters: "reveal_text backdrop_blur", cards: "soft_card route_map", motion: "launch_bar endless_row confetti", assistant: "voice_bead prompt_box thinking_steps", album: "notice_pile picture_grid open_tour", data: "globe flow_ribbons activity_grid", boards: "node_graph day_plan", everyday: "sortable range_slider file_drop", header: "window_bar tab_strip tool_row search_field", rolyn: "pace_bar pace_ring forecast_line gloss_tile ambient_light floating_bar" };
   console.log(Object.keys(features).filter((feature) => has(features[feature])).join(","));
 }
