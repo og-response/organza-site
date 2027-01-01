@@ -34,7 +34,7 @@ const project = (path) => readFileSync(join(organza, path), "utf8");
 const SKILL = "skills/organza/";
 
 /** The code between `// sample: NAME` and `// end` of the programs that draw the pictures. */
-const programs = [...["site", "kit", "menus", "depth", "letters", "cards", "motion", "assistant", "album", "data", "boards", "everyday", "header"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
+const programs = [...["site", "kit", "menus", "depth", "letters", "cards", "motion", "assistant", "album", "data", "boards", "everyday", "header", "rolyn"].map((name) => `pictures/src/bin/${name}.rs`), "pictures/backgrounds/src/main.rs"];
 const samples = new Map(
   [...programs.map(read).join("\n").matchAll(/^ {4}\/\/ sample: (\S+)\n([\s\S]*?)^ {4}\/\/ end$/gm)].map(
     ([, name, code]) => [name, code.replace(/^ {4}/gm, "").trimEnd()],
@@ -433,6 +433,11 @@ const QUILTS = {
     ["route-map", "waveform", "round-toggle", "day-strip", "eyes"],
     ["progress-ring", "dial", "dot-columns", "journey", "countdown", "play-button"],
     ["soft-card", "sparkline", "level", "avatar-group", "pick-bars", "pulse-line"],
+  ],
+  "The look of Rolyn": [
+    ["rolyn", "gloss-tile"],
+    ["pace-ring", "pace-bar"],
+    ["ambient-light", "forecast-line", "floating-bar"],
   ],
   "Telling the state": [["progress", "skeleton"], ["meter"], ["callout", "empty-state"]],
   Effects: [
