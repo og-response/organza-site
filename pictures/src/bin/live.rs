@@ -402,6 +402,16 @@ mod live {
             }
         }
 
+        /// The same, where something waits for `least` frames before it moves. What stays as it is at the end is left out.
+        fn frames_after(&mut self, least: usize) -> Vec<Shot> {
+            let mut frames: Vec<Shot> = (0..least).map(|_| (self.app.frame(), self.shot()).1).collect();
+            frames.extend(self.frames());
+            while frames.len() > 1 && frames[frames.len() - 2..][0] == frames[frames.len() - 1] {
+                frames.pop();
+            }
+            frames
+        }
+
         fn last(&mut self) -> Shot {
             self.frames().pop().expect("a frame")
         }
@@ -534,6 +544,8 @@ mod live {
         at: String,
         looks: Vec<(String, Shot, J)>,
         moves: Vec<J>,
+        /// How many frames pass before a part that waits begins to move.
+        waits: usize,
     }
 
     impl<'a> Walk<'a> {
@@ -541,13 +553,16 @@ mod live {
             let start = stage.last();
             let cut = start.cut(area);
             let looks = vec![(at.to_string(), cut.clone(), tape.keep(cut))];
-            Walk { stage, tape, area, start, at: at.into(), looks, moves: Vec::new() }
+            Walk { stage, tape, area, start, at: at.into(), looks, moves: Vec::new(), waits: 0 }
         }
 
         /// The event `on`, which `act` gives, leads to the look `to`.
         fn go(&mut self, on: &str, to: &str, act: impl FnOnce(&mut Stage)) -> &mut Self {
             act(self.stage);
-            let frames = self.stage.frames();
+            let frames = match self.waits {
+                0 => self.stage.frames(),
+                waits => self.stage.frames_after(waits),
+            };
             for frame in &frames {
                 let area = frame.changed(&self.start).unwrap_or(self.area);
                 assert_eq!(area.with(self.area), self.area, "{on} at {:?} changes more than the part", self.at);
@@ -1317,12 +1332,15 @@ mod live {
         let base = stage.last();
         let (id, bounds) = stage.part(Role::Button, "Copy link");
         let on = bounds.center();
-        still.check(tape, &stage.send(Event::MouseMove { pos: on }).last());
+        // It comes once the pointer has rested for 0.4 seconds, but at once when another has just gone.
+        let rest = 30;
+        still.check(tape, stage.send(Event::MouseMove { pos: on }).frames_after(rest).last().expect("a frame"));
         let tip = stage.ui().overlays()[0];
         let tip = stage.ui().bounds(tip).expect("laid out");
-        stage.send(Event::MouseMove { pos: NOWHERE }).frames();
+        stage.send(Event::MouseMove { pos: NOWHERE }).frames_after(rest);
         let area = Area::around(bounds, 2.).with(Area::around(tip, 1.));
         let mut w = Walk::new(&mut stage, tape, area, "rest");
+        w.waits = rest;
         w.go("enter", "hover", moved(on)).go("down", "pressed", down(on));
         w.go("up", "hover quiet", up(on)).go("leave", "rest", moved(NOWHERE));
         w.go("enter", "hover", moved(on)).go("down", "pressed", down(on));

@@ -31,6 +31,7 @@ jobs:
         include:
           - { program: kit, organza: main }
           - { program: site, organza: main }
+          - { program: stills, organza: main }
           - { program: cards, organza: main }
           - { program: motion, organza: main }
           - { program: assistant, organza: main }
@@ -38,6 +39,7 @@ jobs:
           - { program: data, organza: main }
           - { program: boards, organza: main }
           - { program: everyday, organza: main }
+          - { program: header, organza: main }
           - { program: menus, organza: main }
           - { program: depth, organza: main }
           - { program: letters, organza: main }
@@ -63,7 +65,12 @@ jobs:
               cargo run --release --manifest-path pictures/Cargo.toml --bin kit -- drawn/site/img
               cargo run --release --manifest-path pictures/Cargo.toml --bin kit -- drawn/site films
               ;;
-            # Its pictures are drawn by hand, as `live.mjs` needs them together. Here are its films alone.
+            # The pictures of `site`, and the frames of what reacts to a hand, which are drawn together.
+            stills)
+              sh site/pictures.sh
+              mkdir -p drawn/site && cp -R site/img site/loom site/live site/cells drawn/site/
+              ;;
+            # Here are its films alone.
             site) cargo run --release --manifest-path pictures/Cargo.toml --bin site -- drawn/site films ;;
             menus) cargo run --release --manifest-path pictures/Cargo.toml --features menus --bin menus -- drawn/site/img ;;
             backgrounds) cargo run --release --manifest-path pictures/backgrounds/Cargo.toml -- drawn/site ;;
