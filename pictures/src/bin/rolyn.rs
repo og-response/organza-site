@@ -13,9 +13,9 @@ fn main() {
 mod films {
     use std::path::Path;
 
-    use organza::{Color, El, FONT_SEMIBOLD, Icon, IconId, Ui, View, div, icons, rgb, text};
+    use organza::{Color, El, FONT_SEMIBOLD, Icon, IconId, MenuItem, Ui, View, div, icons, rgb, text};
     use organza_site_pictures::{act, open, play, save, tones, wanted};
-    use organza_widgets::{PaceOptions, Rolyn, Theme, Value};
+    use organza_widgets::{Column, PaceOptions, Rolyn, SidebarItem, StripOptions, TabAct, Theme, Tool, Value};
 
     // sample: rolyn
     fn expense(color: Rolyn, dark: bool) -> El {
@@ -49,6 +49,40 @@ mod films {
                 .child(div().flex_row().justify_between().children(colors))
         });
         form.el()
+    }
+    // end
+
+    // sample: rolyn-window
+    fn spending(theme: &Theme, kinds: [(&'static str, IconId, Color); 4], scan: IconId, say: IconId) -> El {
+        let theme = theme.clone();
+        let page = View::new((1, 0), move |&(kind, month): &(usize, usize), view| {
+            // What lies on the page itself is as white as a card.
+            let on_page = theme.clone().on_page();
+            let places = kinds.map(|(name, sign, _)| SidebarItem::new(name).icon(sign));
+            let places = on_page.sidebar(places, kind, view.on_value(|s: &mut (usize, usize), i| s.0 = i));
+            let months = on_page.tab_strip(
+                ["December", "November"],
+                month,
+                &StripOptions::default(),
+                view.on_value(|s: &mut (usize, usize), act| {
+                    if let TabAct::Open(i) = act {
+                        s.1 = i;
+                    }
+                }),
+            );
+            let tools = [("Scan", scan), ("Speak", say)];
+            let tools = tools.map(|(name, sign)| Tool::new(MenuItem::new(name, |_| {})).icon(sign));
+            let bar = div().flex_row().items_center().gap(10.).child(on_page.tool_row(tools, "More"));
+            let bar = bar.child(theme.primary_button("New expense"));
+            let columns = [Column::new("Name", 150.), Column::new("Account", 110.), Column::new("Price", 80.).right()];
+            let paid = PAID[kind][month];
+            let table = theme.table(columns, paid.len(), move |row, column| paid[row][column].into());
+            let main = div().flex_1().min_w_0().flex_col().gap(12.).child(months).child(bar);
+            let all = div().relative().size_full().flex_row().gap(8.).p(18.).child(places.w(160.));
+            let page = div().relative().size_full().bg(theme.background).child(theme.ambient_light(theme.accent));
+            page.child(all.child(main.child(table.el().flex_1())))
+        });
+        div().size_full().child(page.el())
     }
     // end
 
@@ -94,7 +128,7 @@ mod films {
         let line = Value::new(plain.clone());
         // Twelve days are known, and the rest is a guess.
         let shown = theme.forecast_line(&line, 12).access_label("Money left, until payday");
-        let choice = theme.segmented(&["As usual", "With a trip"], 0, move |ui, k| {
+        let choice = theme.clone().on_page().segmented(&["As usual", "With a trip"], 0, move |ui, k| {
             line.set(ui, [&plain, &trip][k].clone());
         });
         let days = div().flex_row().justify_between().text_color(theme.muted).text_size(13.);
@@ -133,7 +167,8 @@ mod films {
         let page = View::new(0, move |chosen: &usize, view| {
             let (_, sign, color) = kinds[*chosen];
             let names = kinds.map(|(name, ..)| name);
-            let choice = theme.segmented(&names, *chosen, view.on_value(|chosen: &mut usize, i| *chosen = i));
+            let choice = theme.clone().on_page();
+            let choice = choice.segmented(&names, *chosen, view.on_value(|chosen: &mut usize, i| *chosen = i));
             let number = text(spent[*chosen]).text_size(40.).font_weight(700).text_color(theme.text);
             let words = div().relative().flex_col().items_center().gap(14.).p(24.).child(div().pb(10.).child(choice));
             let words = words.child(theme.gloss_tile(sign, color, 52.)).child(number);
@@ -166,6 +201,39 @@ mod films {
         r#"<rect x="9" y="3" width="6" height="11" rx="3"/><path LINE d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>"#,
     ];
     const LINE: &str = r#"fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round""#;
+
+    /// What was paid for each kind of thing, in December and in November.
+    const PAID: [[&[[&str; 3]]; 2]; 4] = [
+        [
+            &[
+                ["Winter coat", "Savings", "€89.00"],
+                ["Gloves", "Main card", "€14.50"],
+                ["Books", "Main card", "€31.20"],
+            ],
+            &[["Boots", "Savings", "€74.00"]],
+        ],
+        [
+            &[
+                ["Lunch", "Main card", "€12.40"],
+                ["Green Market", "Cash", "€23.15"],
+                ["Corner Bakery", "Cash", "€4.60"],
+                ["Groceries", "Main card", "€46.25"],
+            ],
+            &[["Dinner", "Main card", "€38.90"], ["Groceries", "Main card", "€52.10"]],
+        ],
+        [
+            &[["Board game", "Main card", "€31.70"], ["Cinema", "Main card", "€11.50"]],
+            &[["Concert", "Savings", "€45.00"]],
+        ],
+        [
+            &[
+                ["Tram ticket", "Main card", "€2.80"],
+                ["Night bus", "Main card", "€3.10"],
+                ["Train", "Savings", "€38.00"],
+            ],
+            &[["Taxi", "Main card", "€16.40"], ["Tram ticket", "Main card", "€2.80"]],
+        ],
+    ];
 
     /// The days of the month that are known, and how it goes on as usual.
     const DAYS: [f32; 27] = [
@@ -221,6 +289,10 @@ mod films {
                 play(app, dir, &name_tone, size, act(name).expect("it moves"), |_, _| {});
             };
             write("rolyn", (560., 380.), &|_| div().w(460.).child(expense(Rolyn::default(), dark)));
+            write("rolyn-window", (700., 400.), &|ui| {
+                let (kinds, scan, say) = (kinds(ui), add(ui, SIGNS[4]), add(ui, SIGNS[5]));
+                spending(t, kinds, scan, say)
+            });
             write("pace-bar", (520., 220.), &|ui| {
                 let cup = add(ui, SIGNS[1]);
                 div().w(440.).child(food(t, cup))
